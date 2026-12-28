@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+- Recalibrate now saves a new rate. When you tap Set, the rate is calculated from the hard-coded original reference (real time and game time) to the real time and in-game time you entered, and saved with the calibration. The estimate then uses that saved rate.
+- The new rate is shown at the bottom of the page after Set. Calibrations that would give a rate outside 0.5 to 20, or that are within 30 minutes of the hard-coded reference, keep the previous rate.
+- Restore default clears the saved rate along with the saved calibration.
+
 ## 1.0.2
 - Fixed the app not loading on a fresh install (no saved data): the new-patient code ran before the calibration data was set up, which stopped the whole script. The patient dropdown, +New, Delete, body diagram, medicine selections and Import backup all depend on it.
 
