@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>PZ EMS Notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121212;color:#e0e0e0;font:15px system-ui,sans-serif;padding:10px;max-width:560px;margin:auto}
+h1{font-size:17px;margin:4px 0 8px;color:#fff}
+.row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+select,input,textarea,button{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius:6px;padding:9px;font:inherit}
+select{flex:1;min-width:0}
+input{width:100%}
+textarea{width:100%;min-height:110px;resize:vertical}
+button{cursor:pointer}
+button.p{background:#2d5a8a;border-color:#2d5a8a;color:#fff}
+button.d{background:#6b2222;border-color:#6b2222;color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:8px}
+label.f{font-size:12px;color:#9a9a9a;display:block;margin-bottom:2px}
+.card{background:#181818;border:1px solid #2a2a2a;border-radius:8px;padding:8px;margin-bottom:10px}
+svg{width:100%;height:auto;display:block;margin:auto}
+.bp{fill:#2a2a2a;stroke:#555;stroke-width:1.5;cursor:pointer}
+.bp.has{fill:#7a2a2a;stroke:#d06060}
+.bp.sel{stroke:#4fc3f7;stroke-width:3}
+.lbl{fill:#bbb;font-size:8px;pointer-events:none;text-anchor:middle}
+.inj{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #262626}
+.inj label{flex:1;display:flex;align-items:center;gap:8px}
+.inj input[type=checkbox]{width:22px;height:22px;padding:0}
+.inj.dis{opacity:.45}
+.pc{display:flex;align-items:center;gap:6px;color:#9ccc65;font-size:13px}
+.auto{font-size:11px;color:#888}
+input[type=datetime-local]{font-size:13px;padding:8px 4px;min-width:0}summary{cursor:pointer;font-weight:600}.split{display:flex;gap:8px;align-items:flex-start}.bd{flex:0 0 47%}#panel{flex:1;min-width:0}.inj{flex-wrap:wrap}.inj label{flex:1 1 auto}.lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.lh label{margin:0}button.sm{padding:4px 12px;font-size:13px}#legend{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:10px;color:#aaa;margin-top:6px}#legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}.au{color:#8a8a8a}.st{display:flex;gap:4px}.st input{text-align:center;flex:1;min-width:0}.st button{padding:6px 12px;font-size:16px}.chk{display:flex;align-items:center;gap:6px;font-size:14px}.chk input{width:22px;height:22px;padding:0}.bpr{display:flex;align-items:center;gap:6px}.bpr .bh{flex:1}.cks{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding-bottom:8px}input[type=checkbox]{-webkit-appearance:none;appearance:none;background:rgb(30,30,30);border:1px solid #777;border-radius:4px;width:22px;height:22px;padding:0;flex:none;position:relative;margin:0}input[type=checkbox]:checked{background:#2d5a8a;border-color:#4a8ac4}input[type=checkbox]:checked::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:12px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.grid>div{min-width:0}.grid input{min-width:0;width:100%}.st button{flex:none;padding:6px 9px!important}.st input{width:auto!important}.bpr .bh{min-width:0}.bpr span{flex:none}html,body{overflow-x:hidden}.grid .chk input[type=checkbox]{width:22px;height:22px;min-width:22px;flex:none}.chk{min-width:0}.hint{font-size:12px;color:#888;margin:2px 0 6px}
+#medbody{margin-top:8px}.mg{align-items:end}.mg .chk{min-height:36px}.mt{font-size:12px;color:#9a9a9a;margin:8px 0 2px}.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 2px;border-bottom:1px solid #242424}.mrow:last-child{border-bottom:0}.mck{display:flex;align-items:center;gap:8px;margin:0;flex:1;min-width:0}.mck input{width:22px;height:22px;min-width:22px;flex:none}.mst{display:flex;align-items:center;gap:10px;flex:none}.mst b{min-width:20px;text-align:center}.mst button{padding:4px 14px;font-size:16px}.mrow select{flex:0 0 90px;width:90px}.msub{margin-top:8px}.msub summary{font-size:13px;color:#9a9a9a;font-weight:400}
+</style></head><body>
+<h1>PZ EMS Notes</h1>
+<div class="row">
+<select id="sel"></select>
+<button class="p" id="new">+ New</button>
+<button class="d" id="del">Delete</button>
+</div>
+<details class="card"><summary>Patient info &amp; vitals</summary>
+<div class="grid" style="margin-top:8px">
+<div style="grid-column:1/3"><label class="f">Patient name</label><input id="name"></div>
+<div><label class="f">Date &amp; time</label><input id="dt" type="datetime-local"></div>
+<div><label class="f">Game date &amp; time</label><input id="gdt" type="datetime-local"></div>
+<div class=""><label class="f">Pulse</label><div class="st"><button type="button" data-st="pulse" data-d="-1">&#9660;</button><input id="pulse" inputmode="decimal"><button type="button" data-st="pulse" data-d="1">&#9650;</button></div></div><div class=""><label class="f">Haemoglobin</label><div class="st"><button type="button" data-st="hb" data-d="-1">&#9660;</button><input id="hb" inputmode="decimal"><button type="button" data-st="hb" data-d="1">&#9650;</button></div></div><div style="grid-column:1/3"><label class="f">Blood pressure</label><div class="bpr"><div class="bh"><div class="st"><button type="button" data-st="bps" data-d="-1">&#9660;</button><input id="bps" inputmode="decimal"><button type="button" data-st="bps" data-d="1">&#9650;</button></div></div><span>/</span><div class="bh"><div class="st"><button type="button" data-st="bpd" data-d="-1">&#9660;</button><input id="bpd" inputmode="decimal"><button type="button" data-st="bpd" data-d="1">&#9650;</button></div></div></div></div><div class=""><label class="f">Blood volume</label><div class="st"><button type="button" data-st="bv" data-d="-1">&#9660;</button><input id="bv" inputmode="decimal"><button type="button" data-st="bv" data-d="1">&#9650;</button></div></div><div><label class="f">Blood type</label><div style="display:flex;align-items:center;gap:6px"><select id="bt" style="width:64px;flex:none;padding:6px 2px;font-size:13px"></select><span id="btc" style="font-size:11px;color:#9a9a9a;line-height:1.25;min-width:0"></span></div></div><div><label class="chk"><input type="checkbox" id="heavy"> Heavy breathing</label></div><div><label class="chk"><input type="checkbox" id="off"> Off color</label></div></div></details>
+<div class="card">
+<div class="split"><div class="bd"><svg id="body" viewBox="34 2 152 398"></svg></div><div id="panel"></div></div></div>
+<details class="card" id="medcard"><summary>Medicine</summary><div id="medbody"></div></details>
+<div class="card">
+<div class="lh"><label class="f">Treatment</label><button class="sm" id="cptx">Copy</button></div><textarea id="tx"></textarea>
+<div class="lh" style="margin-top:6px"><label class="f">Medicine used</label><button class="sm" id="cpsp">Copy</button></div><textarea id="sp" style="min-height:60px"></textarea>
+<div class="lh" style="margin-top:6px"><label class="f">Clinical notes</label><button class="sm" id="cpcn">Copy</button></div><textarea id="cn" style="min-height:60px"></textarea>
+<div class="row" style="margin-top:8px">
+<button id="regen">Regenerate</button>
+<button class="d" id="reset">Reset</button>
+<button id="recal">Recalibrate</button>
+<button id="bkx">Export backup</button>
+<button id="bki">Import backup</button><input type="file" id="bkf" style="display:none">
+</div>
+<div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='pzems_v1';
+const INJ=['bruising','abrasion','laceration','fracture','burn','bullet','glass','infection','bandageRem','sutureRem','castRem'];
+const INJLBL={bruising:'Bruising',abrasion:'Abrasion',laceration:'Laceration',fracture:'Fracture',burn:'Burn',bullet:'Bullet',glass:'Glass',infection:'Infection',bandageRem:'Bandage removal',sutureRem:'Suture removal',castRem:'Plaster cast removal'};
+const POUL={fracture:'Comfrey',laceration:'Plantain',burn:'Plantain',infection:'Wild garlic'};
+const BASES={upperarm:{l:'upper arm',pl:'upper arms',bone:'humerus',cast:1},forearm:{l:'forearm',pl:'forearms',bone:'radius/ulna',cast:1},hand:{l:'hand',pl:'hands',bone:'metacarpals',cast:1},thigh:{l:'thigh',pl:'thighs',bone:'femur',cast:1},shin:{l:'shin',pl:'shins',bone:'tibia/fibula',cast:1},foot:{l:'foot',pl:'feet',bone:'metatarsals',cast:1}};
+const PARTS=[
+{id:'head',n:'head',x:90,y:6,w:40,h:48,sh:'e'},
+{id:'neck',n:'neck',x:100,y:56,w:20,h:14},
+{id:'torsoU',n:'upper torso',x:76,y:72,w:68,h:56},
+{id:'torsoL',n:'lower torso',x:80,y:130,w:60,h:42},
+{id:'groin',n:'groin',x:88,y:174,w:44,h:24}];
+[['upperarm',72,56,24,56],['forearm',68,130,22,52],['hand',64,184,22,30],['thigh',84,200,26,86],['shin',86,288,22,80],['foot',80,370,28,26]].forEach(a=>{
+ const [b,xr,y,w,h]=a;
+ PARTS.push({id:'r_'+b,n:'right '+BASES[b].l,base:b,side:'right',x:xr-(b=='upperarm'?24:b=='forearm'?22:b=='hand'?22:0)+(b=='upperarm'?0:0),y,w,h});
+ PARTS.push({id:'l_'+b,n:'left '+BASES[b].l,base:b,side:'left',x:0,y,w,h});
+});
+const LAYOUT={r_upperarm:[48,70,24,56],l_upperarm:[148,70,24,56],r_forearm:[44,130,22,52],l_forearm:[154,130,22,52],r_hand:[40,184,22,30],l_hand:[158,184,22,30],r_thigh:[82,200,26,86],l_thigh:[112,200,26,86],r_shin:[84,288,22,80],l_shin:[114,288,22,80],r_foot:[78,370,28,26],l_foot:[114,370,28,26]};
+PARTS.forEach(p=>{if(LAYOUT[p.id]){[p.x,p.y,p.w,p.h]=LAYOUT[p.id]}});
+const PM={};PARTS.forEach(p=>PM[p.id]=p);
+const castOK=p=>!!p.base;
+const NB={head:'skull',neck:'cervical spine',torsoU:'ribs',torsoL:'lumbar spine',groin:'pelvis'};
+const bone=p=>p.base?p.side+' '+BASES[p.base].bone:NB[p.id];
+const jn=b=>b.length<2?b.join(''):b.slice(0,-1).join(', ')+' and '+b[b.length-1];
+
+let S=load(),selPart=null;
+function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+const REF_REAL=Date.UTC(2026,11,22,21,32),REF_GAME=Date.UTC(1998,7,5,12,53),RATE=2.81;
+let CAL;try{CAL=JSON.parse(localStorage.getItem('pzems_cal'))}catch(e){}
+CAL=CAL&&CAL.r&&CAL.g?CAL:{r:REF_REAL,g:REF_GAME};
+function estGame(){return new Date(CAL.g+(Date.now()-CAL.r)*RATE).toISOString().slice(0,16)}
+function initCal(){
+ $('recal').onclick=()=>{const b=$('calbox');b.style.display=b.style.display==='none'?'block':'none';$('calin').value=estGame()};
+ $('calx').onclick=()=>{$('calbox').style.display='none'};
+ $('calset').onclick=()=>{const v=$('calin').value,t=Date.parse(v+':00Z');if(!v||isNaN(t))return;CAL={r:Date.now(),g:t};try{localStorage.setItem('pzems_cal',JSON.stringify(CAL))}catch(e){}const pt=cur();pt.gdt=v;$('gdt').value=v;$('calbox').style.display='none';refreshOut()};
+ $('calrst').onclick=()=>{CAL={r:REF_REAL,g:REF_GAME};try{localStorage.removeItem('pzems_cal')}catch(e){}$('calin').value=estGame()};
+}
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const dose=(id,label,w)=>({id,label,w,type:'dose',txt:n=>'administered '+(NUMW[n]||n)+(n==1?' dose':' doses')+' of '+w,sup:n=>n+'x Dose'+(n>1?'s':'')+' '+label});
+const chk=(id,label,txt,sup,opts)=>({id,label,type:'check',txt,sup,opts});
+const BLOOD=['O-','O+','A-','A+','B-','B+','AB-','AB+'];
+const MEDS=[
+ {title:'',items:[
+  chk('adren','Adrenaline shot',()=>'adrenaline shot administered for resuscitation',()=>'1x Adrenaline Shot'),
+  dose('pain','Painkillers','painkillers'),
+  dose('abx','Antibiotics','antibiotics'),
+  dose('beta','Beta Blockers','beta blockers')]},
+ {title:'Blood & fluids',items:[
+  chk('blood','Blood bag',(v,o)=>'blood transfused with '+o,(v,o)=>'1x Blood Bag ('+o+')',p=>p.bt?BT_OK[p.bt]:BLOOD),
+  chk('saline','Saline solution',()=>'fluid resuscitation performed with saline solution',()=>'1x Saline Solution')]},
+ {title:'Mobility aids',items:[
+  chk('wheel','Wheelchair',()=>'wheelchair provided',()=>'1x Wheelchair'),
+  chk('crutch','Crutches',()=>'crutches provided',()=>'1x Crutches')]},
+ {title:'Non-emergency medicine',collapsed:true,items:[
+  dose('sleep','Sleeping Pills','sleeping pills'),
+  dose('antidep','Antidepressants','antidepressants'),
+  dose('vit','Vitamins','vitamins')]}
+];
+MEDS.forEach(g=>g.items.forEach(it=>{if(it.id==='saline'){it.jg='fl';it.jp=0}if(it.id==='blood'){it.jg='fl';it.jp=1}}));
+const optsOf=(it,p)=>typeof it.opts==='function'?it.opts(p):it.opts;
+const optSel=(it,m,p)=>{const l=optsOf(it,p);return l&&(l.includes(m[it.id+'_o'])?m[it.id+'_o']:l[0])};
+function medTexts(m,p){const FL=[],OT=[],DS=[],MB=[],MS=[],OS=[],sp=[];MEDS.forEach(g=>g.items.forEach(it=>{const v=m[it.id];if(!v)return;const o=optSel(it,m,p||{});
+ if(it.jg)FL.push({p:it.jp,x:it.txt(v,o),s:it.sup(v,o)});else if(it.type==='dose')DS.push({n:v,w:it.w,s:it.sup(v,o)});else if(g.title==='Mobility aids'){MB.push(it.txt(v,o));MS.push(it.sup(v,o))}else{OT.push(it.txt(v,o));OS.push(it.sup(v,o))}}));
+ const t=[];FL.sort((x,y)=>x.p-y.p).forEach(x=>sp.push(x.s));OS.forEach(x=>sp.push(x));{const G={};DS.forEach(d=>(G[d.n]=G[d.n]||[]).push(d.s));Object.keys(G).forEach(n=>G[n].forEach(s=>sp.push(s)))}MS.forEach(x=>sp.push(x));if(FL.length)t.push(FL.sort((x,y)=>x.p-y.p).map(x=>x.x).join(', '));OT.forEach(x=>t.push(x));if(DS.length){const G={};DS.forEach(d=>(G[d.n]=G[d.n]||[]).push(d.w));t.push('administered '+jn(Object.keys(G).map(n=>(NUMW[n]||n)+(n==1?' dose':' doses')+(G[n].length>1?' each':'')+' of '+jn(G[n])))) }MB.forEach(x=>t.push(x));return{t,sp}}
+function drawMeds(){
+ const pt=cur(),m=pt.meds=pt.meds||{};
+ const cell=it=>it.type==='dose'
+  ?`<div><label class="f">${it.label}</label><div class="st"><button data-m="${it.id}" data-d="-1">&minus;</button><input readonly value="${m[it.id]||0}"><button data-m="${it.id}" data-d="1">+</button></div></div>`
+  :`<div style="display:flex;align-items:center;gap:6px"><label class="chk" style="flex:1 1 auto;min-width:0"><input type="checkbox" data-mc="${it.id}" ${m[it.id]?'checked':''}>${it.label}</label>${it.opts?`<select data-mo="${it.id}" style="flex:0 0 64px;width:64px;padding:6px 2px;font-size:13px;${m[it.id]?'':'display:none'}">${optsOf(it,pt).map(o=>`<option ${optSel(it,m,pt)===o?'selected':''}>${o}</option>`).join('')}</select>`:''}</div>`;
+ $('medbody').innerHTML=MEDS.map(g=>{const r=`<div class="grid mg">${g.items.map(cell).join('')}</div>`;return g.collapsed?`<details class="msub"><summary>${g.title}</summary><div style="height:6px"></div>${r}</details>`:(g.title?`<div class="mt">${g.title}</div>`:'')+r}).join('');
+}
+const BT_OK={'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':BLOOD};
+function showBT(){const v=cur().bt||'';$('btc').textContent=v?'Compatible: '+BT_OK[v].join(', '):''}
+function initMeds(){
+ $('bt').innerHTML='<option value="">-</option>'+BLOOD.map(o=>'<option>'+o+'</option>').join('');$('bt').onchange=e=>{cur().bt=e.target.value;showBT();const op=document.querySelector('.msub');const was=op&&op.open;drawMeds();if(was)document.querySelector('.msub').open=true;refreshOut()};
+ const b=$('medbody');
+ b.addEventListener('click',e=>{const x=e.target.closest('button[data-m]');if(!x)return;const m=cur().meds=cur().meds||{},id=x.dataset.m,n=Math.max(0,Math.min(20,(m[id]||0)+(+x.dataset.d)));m[id]=n;x.parentNode.querySelector('input').value=n;refreshOut()});
+ b.addEventListener('change',e=>{const m=cur().meds=cur().meds||{},t=e.target;
+  if(t.dataset.mc){m[t.dataset.mc]=t.checked;const s=t.closest('.mg').querySelector('select[data-mo="'+t.dataset.mc+'"]');if(s)s.style.display=t.checked?'':'none';refreshOut()}
+  else if(t.dataset.mo){m[t.dataset.mo+'_o']=t.value;refreshOut()}});
+}
+function newPatient(){return{id:'p'+Date.now()+Math.floor(Math.random()*999),name:'',dt:nowLocal(),gdt:estGame(),v:{pulse:'62',bp:'124/82',hb:'15',bv:'5000'},parts:{},tx:'',sp:'',tE:false,sE:false}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.pts&&s.pts.length)return s}catch(e){}const p=newPatient();return{cur:p.id,pts:[p]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const cur=()=>S.pts.find(p=>p.id===S.cur)||S.pts[0];
+
+function eff(raw){
+ raw=raw||{i:{},c:{}};const i=raw.i||{},c=raw.c||{};
+ const e={};
+ e.bruising=!!i.bruising;e.bandageRem=!!i.bandageRem;e.sutureRem=!!i.sutureRem;e.castRem=!!i.castRem;e.glass=!!i.glass;e.bullet=!!i.bullet;e.fracture=!!i.fracture;e.burn=!!i.burn;
+ e.laceration=!!(i.laceration||i.glass||i.bullet);
+ e.abrasion=!!(i.abrasion||i.fracture);
+ const wound=e.abrasion||e.laceration||e.burn||e.fracture||e.bandageRem;
+ e.infection=!!(i.infection&&wound);
+ e.lockLac=!!(i.glass||i.bullet);e.lockAbr=!!i.fracture;e.canInf=wound;
+ e.pc={bandageRem:e.bandageRem&&!!c.bandageRem,fracture:e.fracture&&!!c.fracture,laceration:e.laceration&&!!c.laceration,burn:e.burn&&!!c.burn,infection:e.infection&&!!c.infection};
+ e.rep=e.bandageRem&&(e.pc.bandageRem||e.infection);
+ return e;
+}
+function names(ids,merge){
+ const out=[],used={};
+ ids.forEach(id=>{
+  const p=PM[id];
+  if(merge&&p.base){
+   const o=(p.side==='right'?'l_':'r_')+p.base;
+   if(ids.includes(o)){if(used[p.base])return;used[p.base]=1;out.push('both '+BASES[p.base].pl);return}
+  }
+  out.push(p.n);
+ });
+ return out.length<2?out.join(''):out.slice(0,-1).join(', ')+' and '+out[out.length-1];
+}
+function gen(pt){
+ const stitch=(n,p)=>(n==1?'':n==2?'both ':'each ')+(p?'stitched, bandaged and treated with plantain poultice':'stitched and bandaged');
+ const split=ids=>[ids.filter(i=>!L.plLac.includes(i)),ids.filter(i=>L.plLac.includes(i))];
+ const burnS=(ids,p)=>(ids.length>1?'burns':'burn')+' on '+names(ids,1)+(p?' bandaged and treated with plantain poultice':' bandaged');
+ const L={bRepG:[],bRep:[],bRem:[],bPl:[],sRem:[],cRem:[],burnCov:[],glass:[],bullet:[],lacPlain:[],abr:[],burn:[],fracCast:[],fracNo:[],bruise:[],inf:[],plLac:[],plBurn:[],com:[],gar:[],infNo:[]};
+ let suture=0,band=0,cast=0,com=0,pla=0,gar=0;
+ PARTS.forEach(p=>{
+  const e=eff(pt.parts[p.id]);
+  if(e.glass)L.glass.push(p.id);
+  if(e.bullet)L.bullet.push(p.id);
+  if(e.laceration||e.abrasion||e.burn||e.rep)band++;
+  if(e.laceration){suture++;if(!e.glass&&!e.bullet)L.lacPlain.push(p.id);if(e.pc.laceration){pla++;L.plLac.push(p.id)}}
+  if(e.abrasion&&!e.laceration&&!e.burn)L.abr.push(p.id);
+  if(e.burn){(e.laceration?L.burnCov:L.burn).push(p.id);if(e.pc.burn){pla++;L.plBurn.push(p.id)}}
+  if(e.fracture){if(castOK(p)){cast++;L.fracCast.push(p.id)}else if(!e.pc.fracture)L.fracNo.push(p.id);if(e.pc.fracture){com++;L.com.push(p.id)}}
+  if(e.bruising)L.bruise.push(p.id);
+  if(e.bandageRem)(e.infection?(e.pc.infection?L.bRepG:L.bRep):e.pc.bandageRem?L.bPl:L.bRem).push(p.id);if(e.sutureRem)L.sRem.push(p.id);if(e.castRem&&castOK(p))L.cRem.push(p.id);
+  if(e.infection){if(e.pc.infection){gar++;if(!e.bandageRem)L.gar.push(p.id)}else if(!e.bandageRem)L.infNo.push(p.id)}
+ });
+ const s=[];
+ {const G={};PARTS.forEach(p=>{const k=[L.bRem.includes(p.id),L.sRem.includes(p.id),L.cRem.includes(p.id),L.bPl.includes(p.id)||L.bRep.includes(p.id)||L.bRepG.includes(p.id),L.bRepG.includes(p.id)?1:L.bRep.includes(p.id)?2:0];if(k.some(x=>x)){const ks=k.join();(G[ks]=G[ks]||{k,ids:[]}).ids.push(p.id)}});
+ Object.values(G).forEach(g=>{const m=g.ids.length>1,w=[];if(g.k[0])w.push(m?'bandages':'bandage');if(g.k[1])w.push(m?'sutures':'suture');if(g.k[2])w.push(m?'plaster casts':'plaster cast');const rm=w.length?jn(w)+' removed':'',rp=g.k[3]?'bandage'+(m?'s':'')+' replaced':'';const v=g.k[4],nm=names(g.ids,1),tl=v==1?', infection'+(m?'s':'')+' treated with wild garlic poultice':v==2?', with wound infection'+(m?'s':'')+' noted':'';if(v){const ib=m?'infections':'infection',bd=m?'bandages':'bandage',tx=ib+(v==1?' treated with wild garlic poultice, replaced dirty '+bd+' with sterilized '+bd:' treated by replacing dirty '+bd+' with sterilized '+bd);s.push(rm?rm+' from '+nm+', '+tx:nm+' '+tx)}else s.push(rm&&rp?rm+', '+rp+' on '+nm:rp?rp+' on '+nm:rm+' from '+nm)})}
+ 
+ 
+const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
+ const tail=(v,n)=>v==1?', infection'+(n>1?'s':'')+' treated with wild garlic poultice':v==2?', infection'+(n>1?'s':'')+' treated with sterilized bandage'+(n>1?'s':''):'';
+ const frAll=[].concat(L.fracCast,L.com,L.fracNo);
+ const IG={},asg={glass:[],bullet:[],lacPlain:[],burn:[],abr:[]},dn={};
+ const put=(kind,cls,id)=>{const v=inf(id);if(!v||dn[id])return;dn[id]=1;asg[kind].push(id);const pl=cls=='s'?L.plLac.includes(id):L.plBurn.includes(id);const k=cls+(pl?1:0)+v;const g=IG[k]=IG[k]||{cls,pl,v,it:{}};(g.it[kind]=g.it[kind]||[]).push(id)};
+ L.glass.forEach(id=>put('glass','s',id));L.bullet.forEach(id=>put('bullet','s',id));L.lacPlain.forEach(id=>put('lacPlain','s',id));L.burn.forEach(id=>put('burn','b',id));L.abr.forEach(id=>{if(!frAll.includes(id))put('abr','b',id)});
+ const SUB={glass:a=>'glass shards removed from '+names(a,1),bullet:a=>(a.length>1?'bullets':'bullet')+' removed from '+names(a,1),lacPlain:a=>(a.length>1?'lacerations':'laceration')+' on '+names(a,1),burn:a=>(a.length>1?'burns':'burn')+' on '+names(a,1),abr:a=>(a.length>1?'abrasions':'abrasion')+' on '+names(a,1)};
+ Object.values(IG).forEach(g=>{const ks=Object.keys(g.it),n=new Set([].concat(...ks.map(k=>g.it[k]))).size;const pr=n==1?'':n==2?'both ':'each ';const bd=g.v==2?[]:['bandaged'],pd=jn((g.cls=='s'?['stitched'].concat(bd):bd).concat(g.pl?['treated with plantain poultice']:[]));s.push(jn(ks.map(k=>SUB[k](g.it[k])))+(pd?(g.cls=='s'&&ks.some(k=>k!='lacPlain')?', ':' ')+pr+pd+tail(g.v,n):tail(g.v,n)))});
+ Object.keys(asg).forEach(k=>{L[k]=L[k].filter(i=>!asg[k].includes(i))});
+ const infF=id=>dn[id]?0:inf(id),infC=id=>L.fracCast.includes(id)?0:infF(id);
+ split(L.glass).forEach((g,k)=>{if(g.length)s.push('glass shards removed from '+names(g,1)+', '+stitch(g.length,k))});
+ split(L.bullet).forEach((g,k)=>{if(g.length)s.push((g.length>1?'bullets':'bullet')+' removed from '+names(g,1)+', '+stitch(g.length,k))});
+ split(L.lacPlain).forEach((g,k)=>{if(g.length)s.push((g.length>1?'lacerations':'laceration')+' on '+names(g,1)+' '+(k?'stitched, bandaged and treated with plantain poultice':'stitched and bandaged'))});
+ if(L.abr.length)s.push('bandages applied to abrasions on '+names(L.abr,1));
+ [L.burn.filter(i=>!L.plBurn.includes(i)),L.burn.filter(i=>L.plBurn.includes(i))].forEach((g,k)=>{if(g.length)s.push(burnS(g,k))});
+ [L.burnCov.filter(i=>!L.plBurn.includes(i)),L.burnCov.filter(i=>L.plBurn.includes(i))].forEach((g,k)=>{if(g.length)s.push((g.length>1?'burns':'burn')+' on '+names(g,1)+(k?' treated with plantain poultice':' covered by the same bandage'))});
+ [0,1,2].forEach(v=>{const g=L.com.filter(id=>infC(id)===v);if(g.length)s.push('comfrey poultice applied to '+jn(g.map(id=>bone(PM[id])))+(g.length>1?' fractures':' fracture')+tail(v,g.length))});
+ [0,1,2].forEach(v=>{const g=L.fracCast.filter(id=>infF(id)===v);if(g.length){const b=g.map(id=>bone(PM[id]));s.push(jn(b)+' fractured, administered plaster '+(b.length>1?'casts':'cast')+tail(v,g.length))}});
+ [0,1,2].forEach(v=>{const g=L.fracNo.filter(id=>infF(id)===v);if(g.length)s.push(((L.fracCast.length||L.com.length)?'additional ':'')+(g.length>1?'fractures':'fracture')+' observed on '+jn(g.map(id=>bone(PM[id])))+tail(v,g.length))});
+ if(L.bruise.length)s.push('bruising observed on '+names(L.bruise,1));
+ const mt=medTexts(pt.meds||{},pt);mt.t.forEach(x=>s.push(x));
+ const body=s.map(x=>x.charAt(0).toUpperCase()+x.slice(1)+'.').join(' ');
+ const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ let gd='';const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(pt.gdt||'');
+ if(m){const hr=+m[4].slice(0,2),mi=m[4].slice(3);const dd=+m[3],ord=dd+((dd%100>=11&&dd%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[dd%10]||'th'));gd=MN[+m[2]-1]+' '+ord+' '+m[1]+', '+((hr%12)||12)+':'+mi+' '+(hr<12?'AM':'PM')}
+ const f=x=>x||'-';
+ const vit='P: '+f(pt.v.pulse)+', BP: '+f(pt.v.bp)+', Hb: '+f(pt.v.hb)+', V: '+f(pt.v.bv);
+ const tx=[gd,vit,body].filter(x=>x).join('\n');
+ const it=[];const add=(n,w)=>{if(n)it.push(n+'x '+w+(n>1?'s':''))};
+ add(suture,'Suture Needle');add(band,'Bandage');add(com,'Comfrey Poultice');add(pla,'Plantain Poultice');add(gar,'Wild Garlic Poultice');add(cast,'Plaster Cast');mt.sp.forEach(x=>it.push(x));
+ const cn=[];if(pt.heavy)cn.push('Patient observed breathing heavily.');if(pt.off)cn.push('Patient appeared off color.');
+ {const y=[];if(band)y.push('a couple days for bandage removal');if(suture)y.push('a few days for suture removal');if(cast)y.push('a week for plaster cast removal');if(y.length)cn.push('Patient advised to follow up in '+(y.length>2?y.slice(0,-1).join(', ')+', and '+y[y.length-1]:y.join(' and '))+'.')}
+ return{tx,sp:it.join(', '),cn:cn.join(' ')};
+}
+function refreshOut(force){
+ const pt=cur(),g=gen(pt);
+ if(force){pt.tE=false;pt.sE=false;pt.cE=false}
+ if(!pt.tE)pt.tx=g.tx;
+ if(!pt.sE)pt.sp=g.sp;
+ if(!pt.cE)pt.cn=g.cn;
+ $('cn').value=pt.cn||'';
+ document.getElementById('tx').value=pt.tx;
+ document.getElementById('sp').value=pt.sp;
+ save();
+}
+const COL={bruising:'#9c6fd6',abrasion:'#e6c35c',laceration:'#d32f2f',fracture:'#8fa3c0',burn:'#f07f1d',bullet:'#ff4fa3',glass:'#4fc3c3',infection:'#8bc34a',bandageRem:'#f0e6c8',sutureRem:'#5c6bc0',castRem:'#b08968'};
+const PRI=['bullet','glass','laceration','fracture','burn','infection','abrasion','bruising','sutureRem','castRem','bandageRem'];
+function drawBody(){
+ const pt=cur();let h='';
+ PARTS.forEach(p=>{
+  const ef=eff(pt.parts[p.id]),act=INJ.filter(k=>ef[k]);
+  const top=PRI.find(k=>ef[k]);
+  const cls='bp'+(selPart===p.id?' sel':'');
+  const fill=top?` style="fill:${COL[top]}55;stroke:${COL[top]}"`:'';
+  if(p.sh==='e')h+=`<ellipse class="${cls}"${fill} data-id="${p.id}" cx="${p.x+p.w/2}" cy="${p.y+p.h/2}" rx="${p.w/2}" ry="${p.h/2}"/>`;
+  else h+=`<rect class="${cls}"${fill} data-id="${p.id}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6"/>`;
+  const short={head:'Head',neck:'Neck',torsoU:'Chest',torsoL:'Abdomen',groin:'Groin'}[p.id];
+  if(short)h+=`<text class="lbl" x="${p.x+p.w/2}" y="${p.y+p.h/2-2}">${short}</text>`;
+  const cols=Math.max(1,Math.floor((p.w-2)/7));
+  act.forEach((k,i)=>{
+   const r=Math.floor(i/cols),c=i%cols,n=Math.min(cols,act.length-r*cols);
+   const cx=p.x+p.w/2+(c-(n-1)/2)*7,cy=p.y+p.h-6-r*7;
+   h+=`<circle cx="${cx}" cy="${cy}" r="3" fill="${COL[k]}" stroke="#111" stroke-width=".6" pointer-events="none"/>`;
+  });
+ });
+ const svg=document.getElementById('body');svg.innerHTML=h;
+ svg.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{selPart=el.dataset.id;drawBody();drawPanel()}));
+}
+function drawPanel(){
+ const pn=document.getElementById('panel'),pt=cur();
+ if(!selPart){pn.innerHTML='';return}
+ const p=PM[selPart],raw=pt.parts[selPart]||{i:{},c:{}},e=eff(raw);
+ let h=`<b style="text-transform:capitalize">${p.n}</b><div class="hint">${castOK(p)?'Can take a plaster cast':'Cannot take a plaster cast'}</div>`;
+ INJ.forEach(k=>{
+  const manual=!!(raw.i&&raw.i[k]),shown=e[k];
+  let dis=false,note='';
+  if(k==='laceration'&&e.lockLac&&!manual){dis=true;note='auto'}
+  if(k==='laceration'&&e.lockLac&&manual){dis=false}
+  if(k==='abrasion'&&e.lockAbr&&!manual){dis=true;note='auto'}
+  if(k==='infection'&&!e.canInf&&!manual){dis=true;note='needs a wound'}
+  if(k==='castRem'&&!castOK(p)){dis=true;note='limbs only'}
+  if(k==='infection'&&!e.canInf&&manual){dis=false}
+  const chk=(k==='infection')?(e.infection):shown;
+  h+=`<div class="inj${dis&&(note==='needs a wound'||note==='limbs only')?' dis':''}"><label class="${note==='auto'?'au':''}"><input type="checkbox" data-k="${k}" ${chk?'checked':''} ${dis?'disabled':''}><i class="dot" style="background:${COL[k]}"></i>${INJLBL[k]} ${(note==='needs a wound'||note==='limbs only')?`<span class="auto">(${note})</span>`:''}</label>`;
+  if(k==='bandageRem'&&chk)h+=`<label class="pc"><input type="checkbox" data-c="bandageRem" ${(raw.c&&raw.c.bandageRem)||e.infection?'checked':''} ${e.infection?'disabled':''}>Replace bandage</label>`;
+  if(POUL[k]&&chk)h+=`<label class="pc"><input type="checkbox" data-c="${k}" ${raw.c&&raw.c[k]?'checked':''}>${POUL[k]} poultice</label>`;
+  h+='</div>';
+ });
+ h+='<div class="row" style="margin-top:8px"><button id="clr">Clear this part</button></div>';
+ pn.innerHTML=h;
+ pn.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',()=>{
+  const r=pt.parts[selPart]=pt.parts[selPart]||{i:{},c:{}};r.i=r.i||{};r.c=r.c||{};
+  const k=el.dataset.k;
+  if(el.checked)r.i[k]=true;else{
+   r.i[k]=false;
+   const ee=eff(r);
+   if(k==='laceration'&&ee.laceration){}
+  }
+  if(!el.checked&&(k==='glass'||k==='bullet'||k==='fracture')){
+   if(k==='fracture')r.c.fracture=false;
+  }
+  if(!el.checked&&k==='bandageRem'){r.c.bandageRem=false;
+  }
+  if(!eff(r).canInf)r.i.infection=false;
+  afterChange();
+ }));
+ pn.querySelectorAll('[data-c]').forEach(el=>el.addEventListener('change',()=>{
+  const r=pt.parts[selPart];r.c[el.dataset.c]=el.checked;refreshOut();
+ }));
+ const c=document.getElementById('clr');if(c)c.onclick=()=>{delete pt.parts[selPart];afterChange()};
+}
+function afterChange(){refreshOut();drawBody();drawPanel()}
+function drawTop(){
+ const s=$('sel');
+ s.innerHTML=S.pts.map(p=>`<option value="${p.id}" ${p.id===S.cur?'selected':''}>${(p.name||'Unnamed patient').replace(/</g,'&lt;')}</option>`).join('');
+ const pt=cur();
+ $('bt').value=pt.bt||'';showBT();$('heavy').checked=!!pt.heavy;$('off').checked=!!pt.off;$('name').value=pt.name;$('dt').value=pt.dt;$('gdt').value=pt.gdt;
+ $('pulse').value=pt.v.pulse;{const q=(pt.v.bp||'').split('/');$('bps').value=(q[0]||'').trim()==='-'?'':(q[0]||'').trim();$('bpd').value=(q[1]||'').trim()==='-'?'':(q[1]||'').trim()}$('hb').value=pt.v.hb;$('bv').value=pt.v.bv;
+}
+function renderAll(){drawTop();drawMeds();selPart=null;drawBody();drawPanel();
+ const pt=cur();document.getElementById('tx').value=pt.tx;document.getElementById('sp').value=pt.sp;$('cn').value=pt.cn||'';
+ if(!pt.tx&&!pt.sp)refreshOut();}
+$('sel').onchange=()=>{S.cur=$('sel').value;save();renderAll()};
+$('new').onclick=()=>{const p=newPatient();S.pts.push(p);S.cur=p.id;save();renderAll()};
+$('del').onclick=()=>{
+ if(!confirm('Delete this patient record permanently?'))return;
+ S.pts=S.pts.filter(p=>p.id!==S.cur);
+ if(!S.pts.length)S.pts.push(newPatient());
+ S.cur=S.pts[0].id;save();renderAll();
+};
+$('reset').onclick=()=>{
+ if(!confirm('Reset this patient? All injuries, text and vitals will be cleared.'))return;
+ const p=cur(),n=newPatient();n.id=p.id;S.pts[S.pts.indexOf(p)]=n;save();renderAll();
+};
+$('regen').onclick=()=>{refreshOut(true)};
+[['name','name'],['dt','dt'],['gdt','gdt']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur()[a[1]]=e.target.value;save();if(a[0]==='gdt')refreshOut();if(a[0]==='name'){const se=$('sel');const o=se.options[se.selectedIndex];if(o)o.textContent=e.target.value||'Unnamed patient'}}));
+[['pulse','pulse'],['hb','hb'],['bv','bv']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur().v[a[1]]=e.target.value;save();refreshOut()}));
+$('tx').addEventListener('input',e=>{const p=cur();p.tx=e.target.value;p.tE=true;save()});
+$('cn').addEventListener('input',e=>{const p=cur();p.cn=e.target.value;p.cE=true;save()});
+$('heavy').onchange=e=>{cur().heavy=e.target.checked;refreshOut()};
+$('off').onchange=e=>{cur().off=e.target.checked;refreshOut()};
+const STEP={pulse:1,hb:0.1,bv:100,bps:2,bpd:2};
+function setBP(){const s=$('bps').value.trim(),d=$('bpd').value.trim();cur().v.bp=(s||d)?(s||'-')+'/'+(d||'-'):'';save();refreshOut()}
+$('bps').addEventListener('input',setBP);$('bpd').addEventListener('input',setBP);
+document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{
+ const k=b.dataset.st,inp=$(k),v=parseFloat(inp.value)||0;
+ const n=Math.max(0,Math.round((v+(+b.dataset.d)*STEP[k])*10)/10);
+ inp.value=n;if(k==='bps'||k==='bpd')setBP();else{cur().v[k]=String(n);refreshOut()}
+}));
+$('sp').addEventListener('input',e=>{const p=cur();p.sp=e.target.value;p.sE=true;save()});
+async function copyText(t,label){
+ let ok=false;
+ try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+ if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+ $('msg').textContent=ok?label+' copied to clipboard.':'Copy failed. Select the text manually.';
+ setTimeout(()=>$('msg').textContent='',2500);
+}
+$('cptx').onclick=()=>copyText($('tx').value,'Treatment');
+$('cpcn').onclick=()=>copyText($('cn').value,'Clinical notes');
+$('cpsp').onclick=()=>copyText($('sp').value,'Medicine used');
+initCal();initMeds();renderAll();
+$('bkx').onclick=()=>{const d=JSON.stringify({app:'pzems',data:localStorage.getItem(KEY),cal:localStorage.getItem('pzems_cal')});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/json'}));a.download='pz-ems-backup.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('msg').textContent='Backup exported.';setTimeout(()=>$('msg').textContent='',2500)};
+$('bki').onclick=()=>$('bkf').click();
+$('bkf').onchange=e=>{const inp=e.target,f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onerror=()=>{alert('Could not read the file.');inp.value=''};r.onload=()=>{let o;try{o=JSON.parse(r.result);if(!o||o.app!=='pzems'||typeof o.data!=='string')throw 0;JSON.parse(o.data)}catch(x){alert('Not a valid backup file.');inp.value='';return}inp.value='';if(!confirm('Replace all current patient records with this backup?'))return;try{localStorage.setItem(KEY,o.data);if(o.cal)localStorage.setItem('pzems_cal',o.cal)}catch(x){alert('Could not save the backup.');return}location.reload()};r.readAsText(f)};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+</script></body></html>
