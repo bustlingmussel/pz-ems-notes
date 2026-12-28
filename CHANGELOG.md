@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+- Non-emergency medicine is now closed by default inside the Medicine card (the other Medicine subcategories stay open).
+- Creating a new patient (+ New) now applies every default: the vitals, arrival (Ambulance, RGH), symptoms and medicines start blank, and every section goes back to its default open or closed state (Patient Info closed, its subcategories open, Treatment open, Medicine closed with Non-emergency closed, MDT open, Tools closed, recalibration panel hidden). Reset on an existing patient does the same.
+- New "Donated blood" checkbox under Blood type in Vitals. When ticked, the treatment text ends with "PT donated blood, blood type O-." (using the patient's blood type; with no blood type set it reads "PT donated blood.").
+- MANIFEST.md updated to match.
+
 ## 1.4.0
 - Every poultice (comfrey, plantain, wild garlic) can now be applied without its injury. The poultice checkbox stays under its injury row in the part panel and is always shown. A poultice ticked without the injury gets its own sentence in the treatment text ("Comfrey poultice applied to left thigh.", "Plantain poultices applied to head and neck.") and counts in Medicine used. Unticking an injury no longer clears its poultice. When the injury is present, the wording is unchanged.
 - Blood & fluids now also holds IV Antibiotics and Orogastric tube. IV Antibiotics counts doses as None, First dose, Second dose and Third dose (maximum 3) and reads "First dose of IV antibiotics administered."; the supply line reads "1x IV Antibiotics (first dose)". Orogastric tube reads "Stomach pump performed with orogastric tube." and "1x Orogastric Tube".

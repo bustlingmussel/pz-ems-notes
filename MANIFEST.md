@@ -28,12 +28,16 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 
 All data is stored in the browser's `localStorage`:
 
-- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox (missing means off). `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
 - `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see section 4).
 
 `tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
 
 Export backup and Import backup write and read a JSON file `{app:'pzems', data, cal}`.
+
+### Defaults
+
+A new patient (`newPatient()`) starts with the default vitals (pulse 62, BP 124/82, Hb 15, V 5000), arrival Ambulance to RGH, no symptoms, no blood donation, no injuries and no medicines. Pressing + New (and Reset on an existing patient) also calls `resetUI()`, which puts every collapsible section back to its default open or closed state and hides the recalibration panel. Each `<details>` element records its default in `data-def` (captured when the page loads; the Medicine subcategories get theirs when they are drawn, with Non-emergency medicine defaulting to closed). Any new collapsible section is covered automatically, as long as its default is the `open` attribute in the HTML or the `collapsed` flag in `MEDS`. Switching between existing patients does not reset the sections.
 
 ### Page layout
 
@@ -42,7 +46,7 @@ Top to bottom, each block is a collapsible card (`<details class="card">`) excep
 1. Patient picker (dropdown, + New, Delete).
 2. **Patient Info** (closed by default), with four subcategories that are all open by default (see below).
 3. **Treatment** (open by default): the body diagram and the selected part's injury options panel.
-4. **Medicine** (closed by default), with subcategories that are all open by default (see Medicine panel).
+4. **Medicine** (closed by default), with subcategories that are open by default except Non-emergency medicine, which is closed (see Medicine panel).
 5. **MDT** (open by default): the Treatment text field, the Medicine used field and the Clinical notes field together, each with its own Copy button.
 6. **Tools** (closed by default): Regenerate, Reset, Recalibrate, Export backup, Import backup and the recalibration panel.
 7. The status message line (`#msg`), kept outside the Tools card so copy and backup messages stay visible when Tools is closed.
@@ -55,7 +59,7 @@ Naming note: the card called Treatment is the diagram and injury options. The Tr
 Four collapsible subcategories, in this order, all open by default:
 
 - **Patient name & date**: patient name, date & time, game date & time.
-- **Vitals**: pulse, haemoglobin, blood pressure, blood volume, blood type.
+- **Vitals**: pulse, haemoglobin, blood pressure, blood volume, blood type, and a Donated blood checkbox under the blood type.
 - **Symptoms**: unconscious, breathing heavily, coughing, bleeding, in pain, limping, nauseous, running fever, off color. The order is deliberate (airway/breathing/circulation first, then complaints) and is the order they appear in the treatment sentence. The list is the `SY` array.
 - **Arrival**: arrival method dropdown (Ambulance default, Walk in, Follow up) and destination dropdown (Riverside General Hospital default = `RGH`, Fallas Clinic = `FC`).
 
@@ -81,6 +85,7 @@ Symptoms are plain checkboxes the user can always change. `autoSym()` runs at th
 - Poultices count separately and supplement bandages. Each ticked poultice counts once, including standalone ones (a part with standalone plantain under both Laceration and Burn counts two).
 - One plaster cast per eligible fracture.
 - Removals do not count as wounds or use supplies.
+- Blood donation does not add a supply line.
 
 ### Treatment text
 
@@ -97,6 +102,7 @@ After the date line and vitals line, the sentences are built in this order by `g
 7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered.` (also second and third), and `Stomach pump performed with orogastric tube.`
 8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.` This covers painkillers, antibiotics, beta blockers and every non-emergency medicine.
 9. Mobility aids (wheelchair, crutches).
+10. Blood donation, last, when Donated blood is ticked: `PT donated blood, blood type O-.` With no blood type set it reads `PT donated blood.`
 
 Wording that is intentionally fixed:
 
@@ -113,7 +119,7 @@ The Medicine used list follows the same order as the treatment text.
 
 ### Medicine panel
 
-A collapsible card, closed by default. Inside it, each type is its own collapsible subcategory (`details.msub`), all open by default. The contents come from the `MEDS` array:
+A collapsible card, closed by default. Inside it, each type is its own collapsible subcategory (`details.msub`). All are open by default except Non-emergency medicine, which is closed (it carries `collapsed:true` in `MEDS`). The contents come from the `MEDS` array:
 
 - **Emergency medicine**: adrenaline shot, painkillers, antibiotics, beta blockers.
 - **Blood & fluids**: blood bag, saline solution, IV antibiotics, orogastric tube.
@@ -154,14 +160,14 @@ The in-game date comes from a real-time estimate, not from the game.
 - Keep copyable output plain text. No invented wording. If a wording rule is unclear, ask.
 - Lists of three or more items in any generated text use an Oxford comma (see the wording rules in section 3).
 - Keep the startup order intact. `let S=load();` must run after `CAL` and `estGame()` are defined, because creating a new patient calls `estGame()`. Moving it earlier breaks the whole app on a fresh browser.
-- New saved fields must have safe defaults, because older saved patients and old backups will not have them.
+- New saved fields must have safe defaults, because older saved patients and old backups will not have them. A new field should also be set explicitly in `newPatient()`.
 - Do not rename `pzems_v1` or `pzems_cal` without a migration.
 - Report status in the page's `#msg` line instead of relying only on `alert()`. Keep `#msg` outside any collapsible card so messages stay visible.
 
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lists of two and of three or more) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, blood donation with and without a blood type, lists of two and of three or more) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing
