@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+- The body diagram and the selected part's injury options are now a collapsible card called Treatment (open by default).
+- MDT is now one collapsible card (open by default) holding the Treatment text, Medicine used and Clinical notes fields together, each with its own Copy button. It replaces the separate Treatment-field card and the MDT card from 1.3.0.
+- Page order is now Patient Info, Treatment, Medicine, MDT, Tools.
+- MANIFEST.md updated to match.
+
 ## 1.3.0
 - "Patient info & vitals" is renamed "Patient Info". It is closed by default, and its four subcategories (Patient name & date, Vitals, Symptoms, Arrival) are now all open by default.
 - The Medicine card (closed by default) now has a collapsible subcategory for each type, all open by default: Emergency medicine (adrenaline, painkillers, antibiotics, beta blockers), Blood & fluids, Mobility aids and Non-emergency medicine. Which ones you have opened or closed is kept when the card redraws.

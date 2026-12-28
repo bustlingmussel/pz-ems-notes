@@ -53,14 +53,12 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <details class="sub" open><summary>Symptoms</summary><div class="grid" id="symbody"></div></details>
 <details class="sub" open><summary>Arrival</summary><div class="grid"><div><label class="f">Arrival method</label><select id="am" style="width:100%"><option value="amb">Ambulance</option><option value="walk">Walk in</option><option value="fu">Follow up</option></select></div><div><label class="f">Destination</label><select id="ho" style="width:100%"><option value="RGH">Riverside General Hospital</option><option value="FC">Fallas Clinic</option></select></div></div></details>
 </details>
-<div class="card">
-<div class="split"><div class="bd"><svg id="body" viewBox="34 2 152 398"></svg></div><div id="panel"></div></div></div>
-<details class="card" id="medcard"><summary>Medicine</summary><div id="medbody"></div></details>
 <details class="card" open><summary>Treatment</summary>
-<div class="lh" style="margin-top:8px"><label class="f">Treatment</label><button class="sm" id="cptx">Copy</button></div><textarea id="tx"></textarea>
-</details>
+<div class="split" style="margin-top:8px"><div class="bd"><svg id="body" viewBox="34 2 152 398"></svg></div><div id="panel"></div></div></details>
+<details class="card" id="medcard"><summary>Medicine</summary><div id="medbody"></div></details>
 <details class="card" open><summary>MDT</summary>
-<div class="lh" style="margin-top:8px"><label class="f">Medicine used</label><button class="sm" id="cpsp">Copy</button></div><textarea id="sp" style="min-height:60px"></textarea>
+<div class="lh" style="margin-top:8px"><label class="f">Treatment</label><button class="sm" id="cptx">Copy</button></div><textarea id="tx"></textarea>
+<div class="lh" style="margin-top:6px"><label class="f">Medicine used</label><button class="sm" id="cpsp">Copy</button></div><textarea id="sp" style="min-height:60px"></textarea>
 <div class="lh" style="margin-top:6px"><label class="f">Clinical notes</label><button class="sm" id="cpcn">Copy</button></div><textarea id="cn" style="min-height:60px"></textarea>
 </details>
 <details class="card"><summary>Tools</summary>
@@ -74,7 +72,7 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div>
 </details>
 <div class="hint" id="msg"></div>
-<div id="ver">v1.3.0</div>
+<div id="ver">v1.3.1</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';

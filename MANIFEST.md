@@ -41,13 +41,14 @@ Top to bottom, each block is a collapsible card (`<details class="card">`) excep
 
 1. Patient picker (dropdown, + New, Delete).
 2. **Patient Info** (closed by default), with four subcategories that are all open by default (see below).
-3. Body diagram and the selected part's injury panel (not collapsible).
+3. **Treatment** (open by default): the body diagram and the selected part's injury options panel.
 4. **Medicine** (closed by default), with subcategories that are all open by default (see Medicine panel).
-5. **Treatment** (open by default): the Treatment field and its Copy button.
-6. **MDT** (open by default): the Medicine used field and the Clinical notes field, each with a Copy button.
-7. **Tools** (closed by default): Regenerate, Reset, Recalibrate, Export backup, Import backup and the recalibration panel.
-8. The status message line (`#msg`), kept outside the Tools card so copy and backup messages stay visible when Tools is closed.
-9. The version footer.
+5. **MDT** (open by default): the Treatment text field, the Medicine used field and the Clinical notes field together, each with its own Copy button.
+6. **Tools** (closed by default): Regenerate, Reset, Recalibrate, Export backup, Import backup and the recalibration panel.
+7. The status message line (`#msg`), kept outside the Tools card so copy and backup messages stay visible when Tools is closed.
+8. The version footer.
+
+Naming note: the card called Treatment is the diagram and injury options. The Treatment text field (the generated text) lives inside MDT.
 
 ### Patient Info panel
 
@@ -155,7 +156,7 @@ The in-game date comes from a real-time estimate, not from the game.
 
 - Push changes to `main` with one commit containing `index.html` and `CHANGELOG.md` (plus `MANIFEST.md` when the docs change). GitHub Pages redeploys in a minute or two. Ask the user to close and reopen the app twice so the service worker loads the new copy, and check the footer version.
 - The GitHub connector adds one trailing newline to pushed files. To verify a push, compare the file's git blob SHA with `sha1("blob <bytes>\0" + content + "\n")`.
-- Every push needs the user's approval first.
+- Every push needs the user's approval first. The confirmation must list every file in the push, with the same arguments as the real call.
 
 ## 6. Known limits
 
