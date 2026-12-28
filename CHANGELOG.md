@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+- Every list of three or more items now uses an Oxford comma: symptoms ("nauseous, running fever, and off color"), body parts ("head, neck, and upper torso"), bones ("Both wrists, femurs, and ankles"), removals, medicines, and "stitched, bandaged, and treated with plantain poultice". Lists of two still use just "and".
+- MANIFEST.md now records this as a standing rule.
+
 ## 1.2.0
 - "Patient info & vitals" is now split into subcategories: Patient name & date (open by default), Vitals (closed), Symptoms (closed) and Arrival (closed). Blood type moved into Vitals.
 - Symptoms: new checkboxes for unconscious, breathing heavily (renamed from "heavy breathing"), coughing, bleeding, in pain, limping, nauseous, running fever and off color, in that order.

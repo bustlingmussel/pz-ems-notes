@@ -70,11 +70,11 @@ Symptoms are plain checkboxes the user can always change. `autoSym()` runs at th
 
 After the date line and vitals line, the sentences are built in this order by `gen()`:
 
-0. Arrival sentence: `PT <transported by ambulance | presented> to <RGH | FC> <and admitted to ER | requesting treatment | for follow-up>, <symptoms>.` Ambulance gives `transported by ambulance` and `and admitted to ER`; Walk in gives `presented` and `requesting treatment`; Follow up gives `presented` and `for follow-up`. Checked symptoms are joined with commas and `and` (no serial comma): `PT transported by ambulance to RGH and admitted to ER, unconscious, bleeding and in pain.` With no symptoms the comma and list are omitted. The sentence is always present.
+0. Arrival sentence: `PT <transported by ambulance | presented> to <RGH | FC> <and admitted to ER | requesting treatment | for follow-up>, <symptoms>.` Ambulance gives `transported by ambulance` and `and admitted to ER`; Walk in gives `presented` and `requesting treatment`; Follow up gives `presented` and `for follow-up`. Checked symptoms are written as a list with an Oxford comma: `PT transported by ambulance to RGH and admitted to ER, unconscious, bleeding, and in pain.` With no symptoms the comma and list are omitted. The sentence is always present.
 1. Removals and bandage replacements.
 2. Infection groups, merged across injury types.
 3. Glass, bullet, laceration and burn treatment, then abrasions. Abrasions that sit on a cast-eligible fracture are not listed here, because the fracture sentence covers their bandage.
-4. Fractures. Non-cast parts with comfrey get `Comfrey poultice applied to skull fracture.` Cast-eligible fractures get one sentence per treatment set: `Both femurs, lower leg bones and ankles fractured, administered comfrey poultices, bandages, and plaster casts for each.` Items in the list: comfrey poultices (only if applied), bandages (only if the fracture's abrasion is the part's bandage source, so not when a laceration or burn on the same part already supplies it), and plaster casts. The list uses a serial comma. `for each` is added when more than one part is in the set, and items go singular when only one part is. Parts with different comfrey/bandage/infection status become separate sentences. Then `Additional fracture observed on skull.` for non-cast parts.
+4. Fractures. Non-cast parts with comfrey get `Comfrey poultice applied to skull fracture.` Cast-eligible fractures get one sentence per treatment set: `Both femurs, lower leg bones, and ankles fractured, administered comfrey poultices, bandages, and plaster casts for each.` Items in the list: comfrey poultices (only if applied), bandages (only if the fracture's abrasion is the part's bandage source, so not when a laceration or burn on the same part already supplies it), and plaster casts. `for each` is added when more than one part is in the set, and items go singular when only one part is. Parts with different comfrey/bandage/infection status become separate sentences. Then `Additional fracture observed on skull.` for non-cast parts.
 5. Bruising.
 6. Fluids and blood: `Fluid resuscitation performed with saline solution, blood transfused with O-.`
 7. Adrenaline: `Adrenaline shot administered for resuscitation.` or, for several, `Two adrenaline shots administered for resuscitation.` (supply line `2x Adrenaline Shots`).
@@ -83,12 +83,13 @@ After the date line and vitals line, the sentences are built in this order by `g
 
 Wording that is intentionally fixed:
 
+- **Lists of three or more always use an Oxford comma** (`A, B, and C`); lists of two use only `and` (`A and B`). This applies everywhere text is generated: symptoms, body parts, bones, removals, treatments, medicines and the return note. The shared `jn()` helper does this, and `names()` calls it. Any new list must go through `jn()`, or follow the same rule if it is built by hand (as the fracture treatment list and the return note are). Hard-coded phrases follow it too (`stitched, bandaged, and treated with plantain poultice`). The Medicine used supply list is an inventory list with no `and` and is not affected.
 - Infected wound with no poultice: `infection treated with sterilized bandage`.
 - Infection with wild garlic: `infection treated with wild garlic poultice`.
 - No comma between an injury phrase and its action unless the existing code already adds one. Example: `Laceration on left forearm stitched, infection treated with sterilized bandage.`
 - Vitals line: `P: 62, BP: 124/82, Hb: 15, V: 5000` (commas between items).
 - Game date line: `July 29th 1997, 3:00 PM`. Any game year above 1997 is written as `1997.X`, where X is the years past 1997 (1998 -> `1997.1`, 1999 -> `1997.2`). Only the treatment line does this; the game date field and the clock keep the real year.
-- Bone names: hand fracture = wrist, foot fracture = ankle, singular for one side (`Left wrist fractured`). When left and right are both selected they merge as `both ...` using the plural in `BASES[...].bp`: wrists, ankles, femurs, humeri, forearm bones, lower leg bones. When every item in a list is a pair, `both` is said once (`Both femurs, lower leg bones and ankles`). Non-paired bones keep the side prefix (`Right wrist and left femur`). Other body-part wording (`both hands`, `both thighs`) comes from `names()`.
+- Bone names: hand fracture = wrist, foot fracture = ankle, singular for one side (`Left wrist fractured`). When left and right are both selected they merge as `both ...` using the plural in `BASES[...].bp`: wrists, ankles, femurs, humeri, forearm bones, lower leg bones. When every item in a list is a pair, `both` is said once (`Both femurs, lower leg bones, and ankles`). Non-paired bones keep the side prefix (`Right wrist and left femur`). Other body-part wording (`both hands`, `both thighs`) comes from `names()`.
 - In the three text fields the patient is always `PT`, never `patient`. (Interface labels such as "Patient name" keep the full word.)
 
 The Medicine used list follows the same order as the treatment text.
@@ -102,7 +103,7 @@ A collapsible section under the diagram. Adrenaline shot and the dose medicines 
 Built in this order (symptoms are no longer written here; they go in the arrival sentence):
 
 - If any fracture is on a part that cannot take a cast: `PT advised to contact radiology to schedule CT scan.` (`CT scans` when more than one such part).
-- The return note: `PT advised to return in a few days for bandage, suture, and plaster cast removal.` It names every removal present (bandage, suture, plaster cast), using a serial comma for three and `and` for two. The time is the longest present: bandage = `a few hours`, suture = `a couple days`, plaster cast = `a few days`.
+- The return note: `PT advised to return in a few days for bandage, suture, and plaster cast removal.` It names every removal present (bandage, suture, plaster cast), using an Oxford comma for three and `and` for two. The time is the longest present: bandage = `a few hours`, suture = `a couple days`, plaster cast = `a few days`.
 
 ## 4. Game clock
 
@@ -123,7 +124,8 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Coding rules
 
 - Keep it one self-contained file with no external requests, dark theme only, mobile first.
-- Keep copyable output plain text. No extra commas, no invented wording. If a wording rule is unclear, ask.
+- Keep copyable output plain text. No invented wording. If a wording rule is unclear, ask.
+- Lists of three or more items in any generated text use an Oxford comma (see the wording rules in section 3).
 - Keep the startup order intact. `let S=load();` must run after `CAL` and `estGame()` are defined, because creating a new patient calls `estGame()`. Moving it earlier breaks the whole app on a fresh browser.
 - New saved fields must have safe defaults, because older saved patients and old backups will not have them.
 - Do not rename `pzems_v1` or `pzems_cal` without a migration.
@@ -132,7 +134,7 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, lists of two and of three or more) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing

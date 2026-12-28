@@ -68,7 +68,7 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
-<div id="ver">v1.2.0</div>
+<div id="ver">v1.2.1</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';
@@ -94,7 +94,7 @@ const castOK=p=>!!p.base;
 const NB={head:'skull',neck:'cervical spine',torsoU:'ribs',torsoL:'lumbar spine',groin:'pelvis'};
 const bone=p=>p.base?p.side+' '+BASES[p.base].bone:NB[p.id];
 const bones=(ids,adj)=>{const out=[],used={};ids.forEach(id=>{const p=PM[id];if(p.base){const o=(p.side==='right'?'l_':'r_')+p.base;if(ids.includes(o)){if(used[p.base])return;used[p.base]=1;out.push('both '+(adj?(BASES[p.base].ba||BASES[p.base].bone):BASES[p.base].bp));return}}out.push(bone(p))});if(out.length>1&&out.every(x=>x.startsWith('both ')))return['both '+jn(out.map(x=>x.slice(5)))];return out};
-const jn=b=>b.length<2?b.join(''):b.slice(0,-1).join(', ')+' and '+b[b.length-1];
+const jn=b=>b.length<2?b.join(''):b.length==2?b.join(' and '):b.slice(0,-1).join(', ')+', and '+b[b.length-1];
 
 let selPart=null;
 function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
@@ -188,10 +188,10 @@ function names(ids,merge){
   }
   out.push(p.n);
  });
- return out.length<2?out.join(''):out.slice(0,-1).join(', ')+' and '+out[out.length-1];
+ return jn(out);
 }
 function gen(pt){
- const stitch=(n,p)=>(n==1?'':n==2?'both ':'each ')+(p?'stitched, bandaged and treated with plantain poultice':'stitched and bandaged');
+ const stitch=(n,p)=>(n==1?'':n==2?'both ':'each ')+(p?'stitched, bandaged, and treated with plantain poultice':'stitched and bandaged');
  const split=ids=>[ids.filter(i=>!L.plLac.includes(i)),ids.filter(i=>L.plLac.includes(i))];
  const burnS=(ids,p)=>(ids.length>1?'burns':'burn')+' on '+names(ids,1)+(p?' bandaged and treated with plantain poultice':' bandaged');
  const L={bRepG:[],bRep:[],bRem:[],bPl:[],sRem:[],cRem:[],burnCov:[],glass:[],bullet:[],lacPlain:[],abr:[],burn:[],fracCast:[],fracNo:[],bruise:[],inf:[],plLac:[],plBurn:[],com:[],gar:[],infNo:[]};
@@ -226,7 +226,7 @@ const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
  const infF=id=>dn[id]?0:inf(id),infC=id=>L.fracCast.includes(id)?0:infF(id);
  split(L.glass).forEach((g,k)=>{if(g.length)s.push('glass shards removed from '+names(g,1)+', '+stitch(g.length,k))});
  split(L.bullet).forEach((g,k)=>{if(g.length)s.push((g.length>1?'bullets':'bullet')+' removed from '+names(g,1)+', '+stitch(g.length,k))});
- split(L.lacPlain).forEach((g,k)=>{if(g.length)s.push((g.length>1?'lacerations':'laceration')+' on '+names(g,1)+' '+(k?'stitched, bandaged and treated with plantain poultice':'stitched and bandaged'))});
+ split(L.lacPlain).forEach((g,k)=>{if(g.length)s.push((g.length>1?'lacerations':'laceration')+' on '+names(g,1)+' '+(k?'stitched, bandaged, and treated with plantain poultice':'stitched and bandaged'))});
  {const ab=L.abr.filter(id=>!L.fracCast.includes(id));if(ab.length)s.push('bandages applied to abrasions on '+names(ab,1))}
  [L.burn.filter(i=>!L.plBurn.includes(i)),L.burn.filter(i=>L.plBurn.includes(i))].forEach((g,k)=>{if(g.length)s.push(burnS(g,k))});
  [L.burnCov.filter(i=>!L.plBurn.includes(i)),L.burnCov.filter(i=>L.plBurn.includes(i))].forEach((g,k)=>{if(g.length)s.push((g.length>1?'burns':'burn')+' on '+names(g,1)+(k?' treated with plantain poultice':' covered by the same bandage'))});
