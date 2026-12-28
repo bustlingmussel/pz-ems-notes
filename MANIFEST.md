@@ -39,6 +39,7 @@ Export backup and Import backup write and read a JSON file `{app:'pzems', data, 
 
 - The diagram is an SVG. Patient's left is the diagram's right.
 - Parts: head, neck, upper torso, lower torso, groin, and left/right upper arm, forearm, hand, thigh, shin, foot.
+- Selecting a part shows its name with the bone underneath in small text (Head -> Skull, Neck -> Cervical spine, Upper torso -> Ribs, Lower torso -> Lumbar spine, Groin -> Pelvis, Upper arm -> Humerus, Forearm -> Radius/ulna, Hand -> Wrist, Thigh -> Femur, Shin -> Tibia/fibula, Foot -> Ankle).
 - Injury toggles per part: bruising, abrasion, laceration, fracture, burn, bullet, glass, infection, bandage removal, suture removal, plaster cast removal.
 - Rules (in `eff()`): glass and bullet imply laceration; fracture implies abrasion; infection only counts when the part has a wound or a bandage removal; a part can hold several conditions.
 - Poultice options: comfrey for fracture, plantain for laceration or burn, wild garlic for infection. Bandage removal can include replacing the bandage.
@@ -58,8 +59,8 @@ Sentences are built in this order by `gen()`:
 
 1. Removals and bandage replacements (these come first).
 2. Infection groups, merged across injury types.
-3. Glass, bullet, laceration, abrasion and burn treatment.
-4. Comfrey poultice, plaster casts, additional fractures.
+3. Glass, bullet, laceration and burn treatment, then abrasions. Abrasions that sit on a cast-eligible fracture are not listed here, because the fracture sentence covers their bandage.
+4. Fractures. Non-cast parts with comfrey get `Comfrey poultice applied to skull fracture.` Cast-eligible fractures get one sentence per treatment set: `Both femurs, lower leg bones and ankles fractured, administered comfrey poultices, bandages, and plaster casts for each.` Items in the list: comfrey poultices (only if applied), bandages (only if the fracture's abrasion is the part's bandage source, so not when a laceration or burn on the same part already supplies it), and plaster casts. The list uses a serial comma. `for each` is added when more than one part is in the set, and items go singular when only one part is. Parts with different comfrey/bandage/infection status become separate sentences. Then `Additional fracture observed on skull.` for non-cast parts.
 5. Bruising.
 6. Fluids and blood: `Fluid resuscitation performed with saline solution, blood transfused with O-.`
 7. Adrenaline.
@@ -73,6 +74,7 @@ Wording that is intentionally fixed:
 - No comma between an injury phrase and its action unless the existing code already adds one. Example: `Laceration on left forearm stitched, infection treated with sterilized bandage.`
 - Vitals line: `P: 62, BP: 124/82, Hb: 15, V: 5000` (commas between items).
 - Game date line: `July 29th 1998, 3:00 PM`.
+- Bone names: hand fracture = wrist, foot fracture = ankle, singular for one side (`Left wrist fractured`). When left and right are both selected they merge as `both ...` using the plural in `BASES[...].bp`: wrists, ankles, femurs, humeri, forearm bones, lower leg bones. When every item in a list is a pair, `both` is said once (`Both femurs, lower leg bones and ankles`). Non-paired bones keep the side prefix (`Right wrist and left femur`). Other body-part wording (`both hands`, `both thighs`) comes from `names()`.
 
 The Medicine used list follows the same order as the treatment text.
 
@@ -113,7 +115,7 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing

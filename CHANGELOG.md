@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.9
+- Fracture treatment is now one sentence per treatment set. Comfrey poultices and bandages are folded into the plaster cast sentence, for example "Both femurs, lower leg bones and ankles fractured, administered comfrey poultices, bandages, and plaster casts for each." The separate comfrey sentence and the separate abrasion bandage line no longer repeat those parts.
+- When every item in a list is a left/right pair, "both" is said once ("Both femurs, lower leg bones and ankles").
+- A fracture that has a laceration or burn on the same part keeps its bandage in the laceration or burn sentence, so the cast sentence does not repeat it.
+- MANIFEST.md updated to match.
+
 ## 1.0.8
 - When both forearms or both shins are fractured, the text now reads "both forearm bones" and "both lower leg bones" (comfrey line: "both forearm" and "both lower leg fractures").
 - The small text under the selected body part's title now shows its bone (for example Head -> Skull, Upper arm -> Humerus, Hand -> Wrist) instead of the plaster cast note.

@@ -64,7 +64,7 @@ label.bt{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
-<div id="ver">v1.0.8</div>
+<div id="ver">v1.0.9</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';
@@ -89,7 +89,7 @@ const PM={};PARTS.forEach(p=>PM[p.id]=p);
 const castOK=p=>!!p.base;
 const NB={head:'skull',neck:'cervical spine',torsoU:'ribs',torsoL:'lumbar spine',groin:'pelvis'};
 const bone=p=>p.base?p.side+' '+BASES[p.base].bone:NB[p.id];
-const bones=(ids,adj)=>{const out=[],used={};ids.forEach(id=>{const p=PM[id];if(p.base){const o=(p.side==='right'?'l_':'r_')+p.base;if(ids.includes(o)){if(used[p.base])return;used[p.base]=1;out.push('both '+(adj?(BASES[p.base].ba||BASES[p.base].bone):BASES[p.base].bp));return}}out.push(bone(p))});return out};
+const bones=(ids,adj)=>{const out=[],used={};ids.forEach(id=>{const p=PM[id];if(p.base){const o=(p.side==='right'?'l_':'r_')+p.base;if(ids.includes(o)){if(used[p.base])return;used[p.base]=1;out.push('both '+(adj?(BASES[p.base].ba||BASES[p.base].bone):BASES[p.base].bp));return}}out.push(bone(p))});if(out.length>1&&out.every(x=>x.startsWith('both ')))return['both '+jn(out.map(x=>x.slice(5)))];return out};
 const jn=b=>b.length<2?b.join(''):b.slice(0,-1).join(', ')+' and '+b[b.length-1];
 
 let selPart=null;
@@ -216,11 +216,11 @@ const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
  split(L.glass).forEach((g,k)=>{if(g.length)s.push('glass shards removed from '+names(g,1)+', '+stitch(g.length,k))});
  split(L.bullet).forEach((g,k)=>{if(g.length)s.push((g.length>1?'bullets':'bullet')+' removed from '+names(g,1)+', '+stitch(g.length,k))});
  split(L.lacPlain).forEach((g,k)=>{if(g.length)s.push((g.length>1?'lacerations':'laceration')+' on '+names(g,1)+' '+(k?'stitched, bandaged and treated with plantain poultice':'stitched and bandaged'))});
- if(L.abr.length)s.push('bandages applied to abrasions on '+names(L.abr,1));
+ {const ab=L.abr.filter(id=>!L.fracCast.includes(id));if(ab.length)s.push('bandages applied to abrasions on '+names(ab,1))}
  [L.burn.filter(i=>!L.plBurn.includes(i)),L.burn.filter(i=>L.plBurn.includes(i))].forEach((g,k)=>{if(g.length)s.push(burnS(g,k))});
  [L.burnCov.filter(i=>!L.plBurn.includes(i)),L.burnCov.filter(i=>L.plBurn.includes(i))].forEach((g,k)=>{if(g.length)s.push((g.length>1?'burns':'burn')+' on '+names(g,1)+(k?' treated with plantain poultice':' covered by the same bandage'))});
- [0,1,2].forEach(v=>{const g=L.com.filter(id=>infC(id)===v);if(g.length)s.push('comfrey poultice applied to '+jn(bones(g,1))+(g.length>1?' fractures':' fracture')+tail(v,g.length))});
- [0,1,2].forEach(v=>{const g=L.fracCast.filter(id=>infF(id)===v);if(g.length){const b=bones(g);s.push(jn(b)+' fractured, administered plaster '+(g.length>1?'casts':'cast')+tail(v,g.length))}});
+ [0,1,2].forEach(v=>{const g=L.com.filter(id=>!L.fracCast.includes(id)&&infF(id)===v);if(g.length)s.push('comfrey poultice applied to '+jn(bones(g,1))+(g.length>1?' fractures':' fracture')+tail(v,g.length))});
+ [0,1,2].forEach(v=>{[1,0].forEach(c=>{[1,0].forEach(bd=>{const g=L.fracCast.filter(id=>infF(id)===v&&(L.com.includes(id)?1:0)===c&&(L.abr.includes(id)?1:0)===bd);if(!g.length)return;const n=g.length>1,it=[];if(c)it.push(n?'comfrey poultices':'comfrey poultice');if(bd)it.push(n?'bandages':'bandage');it.push(n?'plaster casts':'plaster cast');const w=it.length>2?it.slice(0,-1).join(', ')+', and '+it[it.length-1]:it.join(' and ');s.push(jn(bones(g))+' fractured, administered '+w+(n?' for each':'')+tail(v,g.length))})})});
  [0,1,2].forEach(v=>{const g=L.fracNo.filter(id=>infF(id)===v);if(g.length)s.push(((L.fracCast.length||L.com.length)?'additional ':'')+(g.length>1?'fractures':'fracture')+' observed on '+jn(bones(g))+tail(v,g.length))});
  if(L.bruise.length)s.push('bruising observed on '+names(L.bruise,1));
  const mt=medTexts(pt.meds||{},pt);mt.t.forEach(x=>s.push(x));
