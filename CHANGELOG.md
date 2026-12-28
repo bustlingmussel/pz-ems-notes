@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- Hand fractures now read "wrists" and foot fractures read "ankles" instead of metacarpals and metatarsals.
+
 ## Docs
 - Added MANIFEST.md, a project guide covering what the app does, how it works, and instructions for future changes. No app change, so the app stays at v1.0.3.
 
