@@ -1,5 +1,8 @@
 # Changelog
 
+## Docs
+- Added MANIFEST.md, a project guide covering what the app does, how it works, and instructions for future changes. No app change, so the app stays at v1.0.3.
+
 ## 1.0.3
 - Recalibrate now saves a new rate. When you tap Set, the rate is calculated from the hard-coded original reference (real time and game time) to the real time and in-game time you entered, and saved with the calibration. The estimate then uses that saved rate.
 - The new rate is shown at the bottom of the page after Set. Calibrations that would give a rate outside 0.5 to 20, or that are within 30 minutes of the hard-coded reference, keep the previous rate.

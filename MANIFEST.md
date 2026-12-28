@@ -1,0 +1,129 @@
+# PZ EMS Notes - Project Manifest
+
+This file describes what the app is, how it works, and how to change it. Read it before making any edit. It is separate from `manifest.webmanifest`, which is only the installable-app (PWA) descriptor.
+
+## 1. What the app is
+
+A single-page, offline, dark-theme web app for writing EMS roleplay notes for Project Zomboid. The user marks injuries and treatments on a body diagram, and the app writes three copyable text fields in a fixed style:
+
+- **Treatment**: a date/time line, a vitals line, then the treatment sentences.
+- **Medicine used**: a supply list such as `1x Suture Needle, 2x Bandages, 1x Dose Painkillers`.
+- **Clinical notes**: observations and a follow-up line.
+
+It is used mostly on an Android phone. Everything must work offline, with touch-friendly controls and copy buttons.
+
+## 2. Hosting and files
+
+- Repository: `bustlingmussel/pz-ems-notes`, branch `main`, served by GitHub Pages at `https://bustlingmussel.github.io/pz-ems-notes/`.
+- `index.html`: the whole app (HTML, CSS, JS in one file). All app changes go here.
+- `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: installable-app data and icons.
+- `sw.js`: service worker. Network first, falls back to its cache, so a new `index.html` is picked up when the device is online. If you add a new file the app needs, add it to the `F` list in `sw.js`.
+- `CHANGELOG.md`: one entry per app version.
+- `README.txt`: first-time install steps.
+- `pz_ems_notes.html`: an old stray copy of the app. It is unused.
+
+## 3. How the app works
+
+### Data
+
+All data is stored in the browser's `localStorage`:
+
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, heavy, off, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`.
+- `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see section 4).
+
+`tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
+
+Export backup and Import backup write and read a JSON file `{app:'pzems', data, cal}`.
+
+### Body diagram and injuries
+
+- The diagram is an SVG. Patient's left is the diagram's right.
+- Parts: head, neck, upper torso, lower torso, groin, and left/right upper arm, forearm, hand, thigh, shin, foot.
+- Injury toggles per part: bruising, abrasion, laceration, fracture, burn, bullet, glass, infection, bandage removal, suture removal, plaster cast removal.
+- Rules (in `eff()`): glass and bullet imply laceration; fracture implies abrasion; infection only counts when the part has a wound or a bandage removal; a part can hold several conditions.
+- Poultice options: comfrey for fracture, plantain for laceration or burn, wild garlic for infection. Bandage removal can include replacing the bandage.
+- Plaster casts apply only to limb parts. Head, neck, torso and groin cannot take a cast.
+
+### Supplies (Medicine used)
+
+- One bandage per part with a laceration, abrasion, burn or bandage replacement.
+- One suture needle per laceration.
+- Poultices count separately and supplement bandages.
+- One plaster cast per eligible fracture.
+- Removals do not count as wounds or use supplies.
+
+### Treatment text
+
+Sentences are built in this order by `gen()`:
+
+1. Removals and bandage replacements (these come first).
+2. Infection groups, merged across injury types.
+3. Glass, bullet, laceration, abrasion and burn treatment.
+4. Comfrey poultice, plaster casts, additional fractures.
+5. Bruising.
+6. Fluids and blood: `Fluid resuscitation performed with saline solution, blood transfused with O-.`
+7. Adrenaline.
+8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.`
+9. Mobility aids (wheelchair, crutches).
+
+Wording that is intentionally fixed:
+
+- Infected wound with no poultice: `infection treated with sterilized bandage`.
+- Infection with wild garlic: `infection treated with wild garlic poultice`.
+- No comma between an injury phrase and its action unless the existing code already adds one. Example: `Laceration on left forearm stitched, infection treated with sterilized bandage.`
+- Vitals line: `P: 62, BP: 124/82, Hb: 15, V: 5000` (commas between items).
+- Game date line: `July 29th 1998, 3:00 PM`.
+
+The Medicine used list follows the same order as the treatment text.
+
+### Medicine panel
+
+A collapsible section under the diagram. Dose medicines use steppers. Adrenaline, saline, blood bag, wheelchair and crutches use checkboxes. Non-emergency medicines (sleeping pills, antidepressants, vitamins) are collapsed. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight.
+
+### Clinical notes
+
+- `Patient observed breathing heavily.` and `Patient appeared off color.` come from the two checkboxes.
+- The follow-up line goes last: bandage -> `a couple days`, sutures -> `a few days`, plaster cast -> `a week`. Example: `Patient advised to follow up in a couple days for bandage removal, a few days for suture removal, and a week for plaster cast removal.` Two items use `and` with no comma.
+
+## 4. Game clock
+
+The in-game date comes from a real-time estimate, not from the game.
+
+- Hard-coded reference: `REF_REAL` and `REF_GAME`, plus a default `RATE` (game minutes per real minute).
+- Recalibrate > Set computes `k = (entered game time - REF_GAME) / (now - REF_REAL)`, saves `{r: now, g: entered, k}`, and the estimate then uses `k`. A rate outside 0.5-20, or a calibration within 30 minutes of the reference, keeps the previous rate.
+- Restore default clears the saved calibration.
+- When the user reports a new real-time/game-time pair, update the three constants in `index.html` and bump the version.
+
+## 5. Instructions for future changes
+
+### Version and changelog
+
+- Every change to `index.html` bumps the version in the footer (`<div id="ver">vX.Y.Z</div>`) and adds an entry at the top of `CHANGELOG.md`. Use a patch bump for fixes and a minor bump for new features.
+- Documentation-only changes do not bump the app version.
+
+### Coding rules
+
+- Keep it one self-contained file with no external requests, dark theme only, mobile first.
+- Keep copyable output plain text. No extra commas, no invented wording. If a wording rule is unclear, ask.
+- Keep the startup order intact. `let S=load();` must run after `CAL` and `estGame()` are defined, because creating a new patient calls `estGame()`. Moving it earlier breaks the whole app on a fresh browser.
+- New saved fields must have safe defaults, because older saved patients and old backups will not have them.
+- Do not rename `pzems_v1` or `pzems_cal` without a migration.
+- Report status in the page's `#msg` line instead of relying only on `alert()`.
+
+### Testing before pushing
+
+1. Extract the main `<script>` and run `node --check` on it.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient.
+3. Do not claim a feature works on the phone unless it was actually run there.
+
+### Publishing
+
+- Push changes to `main` with one commit containing `index.html` and `CHANGELOG.md`. GitHub Pages redeploys in a minute or two. Ask the user to close and reopen the app twice so the service worker loads the new copy, and check the footer version.
+- The GitHub connector adds one trailing newline to pushed files. To verify a push, compare the file's git blob SHA with `sha1("blob <bytes>\0" + content + "\n")`.
+- Every push needs the user's approval first.
+
+## 6. Known limits
+
+- Records live only in the browser that created them. Different devices or sites have separate data, so use Export and Import backup to move them.
+- The game clock is an estimate. The rate drifts whenever the game is paused, closed, or sped up (for example while sleeping).
+- The blood compatibility table follows standard red-cell rules and is not confirmed as an in-game mechanic.
