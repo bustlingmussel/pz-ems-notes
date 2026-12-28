@@ -28,7 +28,7 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 
 All data is stored in the browser's `localStorage`:
 
-- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `at` remembers which symptom triggers were active last time (see Symptoms).
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
 - `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see section 4).
 
 `tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
@@ -70,14 +70,15 @@ Symptoms are plain checkboxes the user can always change. `autoSym()` runs at th
 - Selecting a part shows its name with the bone underneath in small text (Head -> Skull, Neck -> Cervical spine, Upper torso -> Ribs, Lower torso -> Lumbar spine, Groin -> Pelvis, Upper arm -> Humerus, Forearm -> Radius/ulna, Hand -> Wrist, Thigh -> Femur, Shin -> Tibia/fibula, Foot -> Ankle).
 - Injury toggles per part: bruising, abrasion, laceration, fracture, burn, bullet, glass, infection, bandage removal, suture removal, plaster cast removal.
 - Rules (in `eff()`): glass and bullet imply laceration; fracture implies abrasion; infection only counts when the part has a wound or a bandage removal; a part can hold several conditions.
-- Poultice options: comfrey for fracture, plantain for laceration or burn, wild garlic for infection. Bandage removal can include replacing the bandage.
+- Poultice options: comfrey under Fracture, plantain under Laceration and under Burn, wild garlic under Infection. Each poultice checkbox sits under its injury row and is always shown and usable, whether or not that injury is ticked. A poultice ticked while its injury is not present is a standalone poultice (`eff().px`): it gets its own treatment sentence and counts in the supplies. Unticking an injury does not clear its poultice. Bandage removal can include replacing the bandage (that tick is not a poultice and still clears when bandage removal is unticked).
 - Plaster casts apply only to limb parts. Head, neck, torso and groin cannot take a cast.
+- In the part panel, a disabled injury row dims only its own checkbox, so a poultice under it stays readable.
 
 ### Supplies (Medicine used)
 
 - One bandage per part with a laceration, abrasion, burn or bandage replacement.
 - One suture needle per laceration.
-- Poultices count separately and supplement bandages.
+- Poultices count separately and supplement bandages. Each ticked poultice counts once, including standalone ones (a part with standalone plantain under both Laceration and Burn counts two).
 - One plaster cast per eligible fracture.
 - Removals do not count as wounds or use supplies.
 
@@ -90,10 +91,11 @@ After the date line and vitals line, the sentences are built in this order by `g
 2. Infection groups, merged across injury types.
 3. Glass, bullet, laceration and burn treatment, then abrasions. Abrasions that sit on a cast-eligible fracture are not listed here, because the fracture sentence covers their bandage.
 4. Fractures. Non-cast parts with comfrey get `Comfrey poultice applied to skull fracture.` Cast-eligible fractures get one sentence per treatment set: `Both femurs, lower leg bones, and ankles fractured, administered comfrey poultices, bandages, and plaster casts for each.` Items in the list: comfrey poultices (only if applied), bandages (only if the fracture's abrasion is the part's bandage source, so not when a laceration or burn on the same part already supplies it), and plaster casts. `for each` is added when more than one part is in the set, and items go singular when only one part is. Parts with different comfrey/bandage/infection status become separate sentences. Then `Additional fracture observed on skull.` for non-cast parts.
+4b. Standalone poultices (ticked without their injury), one sentence per kind in this order: `Comfrey poultice applied to left thigh.`, `Plantain poultices applied to head and neck.`, `Wild garlic poultice applied to neck.` Body parts are listed with `names()`.
 5. Bruising.
 6. Fluids and blood: `Fluid resuscitation performed with saline solution, blood transfused with O-.`
-7. Adrenaline: `Adrenaline shot administered for resuscitation.` or, for several, `Two adrenaline shots administered for resuscitation.` (supply line `2x Adrenaline Shots`).
-8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.`
+7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered.` (also second and third), and `Stomach pump performed with orogastric tube.`
+8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.` This covers painkillers, antibiotics, beta blockers and every non-emergency medicine.
 9. Mobility aids (wheelchair, crutches).
 
 Wording that is intentionally fixed:
@@ -111,13 +113,23 @@ The Medicine used list follows the same order as the treatment text.
 
 ### Medicine panel
 
-A collapsible card, closed by default. Inside it, each type is its own collapsible subcategory (`details.msub`), all open by default: **Emergency medicine** (adrenaline shot, painkillers, antibiotics, beta blockers), **Blood & fluids** (blood bag, saline), **Mobility aids** (wheelchair, crutches) and **Non-emergency medicine** (sleeping pills, antidepressants, vitamins). The titles come from the `MEDS` array. `drawMeds()` remembers which subcategories were open or closed and restores that after a redraw (for example when the blood type changes or another patient is selected). Adrenaline shot and the dose medicines use up/down steppers; the rest use checkboxes. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
+A collapsible card, closed by default. Inside it, each type is its own collapsible subcategory (`details.msub`), all open by default. The contents come from the `MEDS` array:
+
+- **Emergency medicine**: adrenaline shot, painkillers, antibiotics, beta blockers.
+- **Blood & fluids**: blood bag, saline solution, IV antibiotics, orogastric tube.
+- **Mobility aids**: wheelchair, crutches.
+- **Non-emergency medicine**: sleeping pills, antidepressants, vitamins, antacid tablets, antiparasitic tablets, cold and flu tablets, diarrhea medication, fiber supplement, heartburn medication, laxative, probiotic supplement, stomach cramp medication, lemongrass.
+
+`drawMeds()` remembers which subcategories were open or closed and restores that after a redraw (for example when the blood type changes or another patient is selected). Adrenaline shot and the dose medicines use up/down steppers; the rest use checkboxes. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
+
+IV antibiotics is a stepper with its own labels (`lbl`) and a maximum (`max`): None, First dose, Second dose, Third dose (stored as 0 to 3 in `meds.ivabx`). Steppers use `max` when it is set and 20 otherwise. The treatment sentence is `First dose of IV antibiotics administered.` (second, third likewise) and the supply line is `1x IV Antibiotics (first dose)`. The orogastric tube is a checkbox (`meds.ogt`) with the sentence `Stomach pump performed with orogastric tube.` and supply line `1x Orogastric Tube`.
 
 ### Clinical notes
 
 Built in this order (symptoms are no longer written here; they go in the arrival sentence):
 
 - If any fracture is on a part that cannot take a cast: `PT advised to contact radiology to schedule CT scan.` (`CT scans` when more than one such part).
+- If any IV antibiotic dose is selected (the app treats IV antibiotics as meaning sepsis is present; there is no separate sepsis switch): `PT instructed to avoid smoking during recovery.`
 - The return note: `PT advised to return in a few days for bandage, suture, and plaster cast removal.` It names every removal present (bandage, suture, plaster cast), using an Oxford comma for three and `and` for two. The time is the longest present: bandage = `a few hours`, suture = `a couple days`, plaster cast = `a few days`.
 
 ## 4. Game clock
@@ -149,7 +161,7 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, lists of two and of three or more) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lists of two and of three or more) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing

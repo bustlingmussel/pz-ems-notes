@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+- Every poultice (comfrey, plantain, wild garlic) can now be applied without its injury. The poultice checkbox stays under its injury row in the part panel and is always shown. A poultice ticked without the injury gets its own sentence in the treatment text ("Comfrey poultice applied to left thigh.", "Plantain poultices applied to head and neck.") and counts in Medicine used. Unticking an injury no longer clears its poultice. When the injury is present, the wording is unchanged.
+- Blood & fluids now also holds IV Antibiotics and Orogastric tube. IV Antibiotics counts doses as None, First dose, Second dose and Third dose (maximum 3) and reads "First dose of IV antibiotics administered."; the supply line reads "1x IV Antibiotics (first dose)". Orogastric tube reads "Stomach pump performed with orogastric tube." and "1x Orogastric Tube".
+- Any IV antibiotic dose means sepsis is being treated, and adds "PT instructed to avoid smoking during recovery." to the clinical notes.
+- Non-emergency medicine now also holds Antacid Tablets, Antiparasitic Tablets, Cold and Flu Tablets, Diarrhea Medication, Fiber Supplement, Heartburn Medication, Laxative, Probiotic Supplement, Stomach Cramp Medication and Lemongrass. They use the same dose counters and wording as the existing non-emergency medicines.
+- Disabled injury rows in the part panel now dim only the injury checkbox, so a poultice under a disabled row (for example wild garlic under Infection) stays easy to read.
+- MANIFEST.md updated to match.
+
 ## 1.3.1
 - The body diagram and the selected part's injury options are now a collapsible card called Treatment (open by default).
 - MDT is now one collapsible card (open by default) holding the Treatment text, Medicine used and Clinical notes fields together, each with its own Copy button. It replaces the separate Treatment-field card and the MDT card from 1.3.0.
