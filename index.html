@@ -64,7 +64,7 @@ label.bt{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
-<div id="ver">v1.0.1</div>
+<div id="ver">v1.0.2</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';
@@ -91,12 +91,13 @@ const NB={head:'skull',neck:'cervical spine',torsoU:'ribs',torsoL:'lumbar spine'
 const bone=p=>p.base?p.side+' '+BASES[p.base].bone:NB[p.id];
 const jn=b=>b.length<2?b.join(''):b.slice(0,-1).join(', ')+' and '+b[b.length-1];
 
-let S=load(),selPart=null;
+let selPart=null;
 function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
 const REF_REAL=Date.UTC(2026,11,22,21,32),REF_GAME=Date.UTC(1998,7,5,12,53),RATE=2.81;
 let CAL;try{CAL=JSON.parse(localStorage.getItem('pzems_cal'))}catch(e){}
 CAL=CAL&&CAL.r&&CAL.g?CAL:{r:REF_REAL,g:REF_GAME};
 function estGame(){return new Date(CAL.g+(Date.now()-CAL.r)*RATE).toISOString().slice(0,16)}
+let S=load();
 function initCal(){
  $('recal').onclick=()=>{const b=$('calbox');b.style.display=b.style.display==='none'?'block':'none';$('calin').value=estGame()};
  $('calx').onclick=()=>{$('calbox').style.display='none'};

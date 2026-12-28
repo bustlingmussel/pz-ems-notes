@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Fixed the app not loading on a fresh install (no saved data): the new-patient code ran before the calibration data was set up, which stopped the whole script. The patient dropdown, +New, Delete, body diagram, medicine selections and Import backup all depend on it.
+
 ## 1.0.1
 - Reworked Import backup: the picker is now a label-wrapped file input with no file-type filter (Android pickers can grey out .json files).
 - The selected file is cleared only after it has been read.
