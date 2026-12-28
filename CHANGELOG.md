@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+- "Patient info & vitals" is renamed "Patient Info". It is closed by default, and its four subcategories (Patient name & date, Vitals, Symptoms, Arrival) are now all open by default.
+- The Medicine card (closed by default) now has a collapsible subcategory for each type, all open by default: Emergency medicine (adrenaline, painkillers, antibiotics, beta blockers), Blood & fluids, Mobility aids and Non-emergency medicine. Which ones you have opened or closed is kept when the card redraws.
+- The Treatment field is now its own collapsible card (open by default). Medicine used and Clinical notes moved into a second collapsible card called MDT (open by default).
+- The buttons (Regenerate, Reset, Recalibrate, Export backup, Import backup) and the recalibration panel moved out into a separate collapsible card called Tools, closed by default. The status message line sits below it so copy and backup messages stay visible when Tools is closed.
+- MANIFEST.md updated to match.
+
 ## 1.2.1
 - Every list of three or more items now uses an Oxford comma: symptoms ("nauseous, running fever, and off color"), body parts ("head, neck, and upper torso"), bones ("Both wrists, femurs, and ankles"), removals, medicines, and "stitched, bandaged, and treated with plantain poultice". Lists of two still use just "and".
 - MANIFEST.md now records this as a standing rule.

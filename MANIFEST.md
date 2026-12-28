@@ -35,14 +35,28 @@ All data is stored in the browser's `localStorage`:
 
 Export backup and Import backup write and read a JSON file `{app:'pzems', data, cal}`.
 
-### Patient info & vitals panel
+### Page layout
 
-A collapsible card with four collapsible subcategories, in this order:
+Top to bottom, each block is a collapsible card (`<details class="card">`) except the patient picker and the status line:
 
-- **Patient name & date** (open by default): patient name, date & time, game date & time.
-- **Vitals** (closed): pulse, haemoglobin, blood pressure, blood volume, blood type.
-- **Symptoms** (closed): unconscious, breathing heavily, coughing, bleeding, in pain, limping, nauseous, running fever, off color. The order is deliberate (airway/breathing/circulation first, then complaints) and is the order they appear in the treatment sentence. The list is the `SY` array.
-- **Arrival** (closed): arrival method dropdown (Ambulance default, Walk in, Follow up) and destination dropdown (Riverside General Hospital default = `RGH`, Fallas Clinic = `FC`).
+1. Patient picker (dropdown, + New, Delete).
+2. **Patient Info** (closed by default), with four subcategories that are all open by default (see below).
+3. Body diagram and the selected part's injury panel (not collapsible).
+4. **Medicine** (closed by default), with subcategories that are all open by default (see Medicine panel).
+5. **Treatment** (open by default): the Treatment field and its Copy button.
+6. **MDT** (open by default): the Medicine used field and the Clinical notes field, each with a Copy button.
+7. **Tools** (closed by default): Regenerate, Reset, Recalibrate, Export backup, Import backup and the recalibration panel.
+8. The status message line (`#msg`), kept outside the Tools card so copy and backup messages stay visible when Tools is closed.
+9. The version footer.
+
+### Patient Info panel
+
+Four collapsible subcategories, in this order, all open by default:
+
+- **Patient name & date**: patient name, date & time, game date & time.
+- **Vitals**: pulse, haemoglobin, blood pressure, blood volume, blood type.
+- **Symptoms**: unconscious, breathing heavily, coughing, bleeding, in pain, limping, nauseous, running fever, off color. The order is deliberate (airway/breathing/circulation first, then complaints) and is the order they appear in the treatment sentence. The list is the `SY` array.
+- **Arrival**: arrival method dropdown (Ambulance default, Walk in, Follow up) and destination dropdown (Riverside General Hospital default = `RGH`, Fallas Clinic = `FC`).
 
 ### Symptoms and auto-checks
 
@@ -96,7 +110,7 @@ The Medicine used list follows the same order as the treatment text.
 
 ### Medicine panel
 
-A collapsible section under the diagram. Adrenaline shot and the dose medicines (painkillers, antibiotics, beta blockers) use up/down steppers. Saline, blood bag, wheelchair and crutches use checkboxes. Non-emergency medicines (sleeping pills, antidepressants, vitamins) are collapsed. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
+A collapsible card, closed by default. Inside it, each type is its own collapsible subcategory (`details.msub`), all open by default: **Emergency medicine** (adrenaline shot, painkillers, antibiotics, beta blockers), **Blood & fluids** (blood bag, saline), **Mobility aids** (wheelchair, crutches) and **Non-emergency medicine** (sleeping pills, antidepressants, vitamins). The titles come from the `MEDS` array. `drawMeds()` remembers which subcategories were open or closed and restores that after a redraw (for example when the blood type changes or another patient is selected). Adrenaline shot and the dose medicines use up/down steppers; the rest use checkboxes. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
 
 ### Clinical notes
 
@@ -129,7 +143,7 @@ The in-game date comes from a real-time estimate, not from the game.
 - Keep the startup order intact. `let S=load();` must run after `CAL` and `estGame()` are defined, because creating a new patient calls `estGame()`. Moving it earlier breaks the whole app on a fresh browser.
 - New saved fields must have safe defaults, because older saved patients and old backups will not have them.
 - Do not rename `pzems_v1` or `pzems_cal` without a migration.
-- Report status in the page's `#msg` line instead of relying only on `alert()`.
+- Report status in the page's `#msg` line instead of relying only on `alert()`. Keep `#msg` outside any collapsible card so messages stay visible.
 
 ### Testing before pushing
 

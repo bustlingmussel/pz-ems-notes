@@ -44,22 +44,26 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <button class="p" id="new">+ New</button>
 <button class="d" id="del">Delete</button>
 </div>
-<details class="card"><summary>Patient info &amp; vitals</summary>
+<details class="card"><summary>Patient Info</summary>
 <details class="sub" open><summary>Patient name &amp; date</summary><div class="grid"><div style="grid-column:1/3"><label class="f">Patient name</label><input id="name"></div>
 <div><label class="f">Date &amp; time</label><input id="dt" type="datetime-local"></div>
 <div><label class="f">Game date &amp; time</label><input id="gdt" type="datetime-local"></div>
 </div></details>
-<details class="sub"><summary>Vitals</summary><div class="grid"><div class=""><label class="f">Pulse</label><div class="st"><button type="button" data-st="pulse" data-d="-1">&#9660;</button><input id="pulse" inputmode="decimal"><button type="button" data-st="pulse" data-d="1">&#9650;</button></div></div><div class=""><label class="f">Haemoglobin</label><div class="st"><button type="button" data-st="hb" data-d="-1">&#9660;</button><input id="hb" inputmode="decimal"><button type="button" data-st="hb" data-d="1">&#9650;</button></div></div><div style="grid-column:1/3"><label class="f">Blood pressure</label><div class="bpr"><div class="bh"><div class="st"><button type="button" data-st="bps" data-d="-1">&#9660;</button><input id="bps" inputmode="decimal"><button type="button" data-st="bps" data-d="1">&#9650;</button></div></div><span>/</span><div class="bh"><div class="st"><button type="button" data-st="bpd" data-d="-1">&#9660;</button><input id="bpd" inputmode="decimal"><button type="button" data-st="bpd" data-d="1">&#9650;</button></div></div></div></div><div class=""><label class="f">Blood volume</label><div class="st"><button type="button" data-st="bv" data-d="-1">&#9660;</button><input id="bv" inputmode="decimal"><button type="button" data-st="bv" data-d="1">&#9650;</button></div></div><div><label class="f">Blood type</label><div style="display:flex;align-items:center;gap:6px"><select id="bt" style="width:64px;flex:none;padding:6px 2px;font-size:13px"></select><span id="btc" style="font-size:11px;color:#9a9a9a;line-height:1.25;min-width:0"></span></div></div></div></details>
-<details class="sub"><summary>Symptoms</summary><div class="grid" id="symbody"></div></details>
-<details class="sub"><summary>Arrival</summary><div class="grid"><div><label class="f">Arrival method</label><select id="am" style="width:100%"><option value="amb">Ambulance</option><option value="walk">Walk in</option><option value="fu">Follow up</option></select></div><div><label class="f">Destination</label><select id="ho" style="width:100%"><option value="RGH">Riverside General Hospital</option><option value="FC">Fallas Clinic</option></select></div></div></details>
+<details class="sub" open><summary>Vitals</summary><div class="grid"><div class=""><label class="f">Pulse</label><div class="st"><button type="button" data-st="pulse" data-d="-1">&#9660;</button><input id="pulse" inputmode="decimal"><button type="button" data-st="pulse" data-d="1">&#9650;</button></div></div><div class=""><label class="f">Haemoglobin</label><div class="st"><button type="button" data-st="hb" data-d="-1">&#9660;</button><input id="hb" inputmode="decimal"><button type="button" data-st="hb" data-d="1">&#9650;</button></div></div><div style="grid-column:1/3"><label class="f">Blood pressure</label><div class="bpr"><div class="bh"><div class="st"><button type="button" data-st="bps" data-d="-1">&#9660;</button><input id="bps" inputmode="decimal"><button type="button" data-st="bps" data-d="1">&#9650;</button></div></div><span>/</span><div class="bh"><div class="st"><button type="button" data-st="bpd" data-d="-1">&#9660;</button><input id="bpd" inputmode="decimal"><button type="button" data-st="bpd" data-d="1">&#9650;</button></div></div></div></div><div class=""><label class="f">Blood volume</label><div class="st"><button type="button" data-st="bv" data-d="-1">&#9660;</button><input id="bv" inputmode="decimal"><button type="button" data-st="bv" data-d="1">&#9650;</button></div></div><div><label class="f">Blood type</label><div style="display:flex;align-items:center;gap:6px"><select id="bt" style="width:64px;flex:none;padding:6px 2px;font-size:13px"></select><span id="btc" style="font-size:11px;color:#9a9a9a;line-height:1.25;min-width:0"></span></div></div></div></details>
+<details class="sub" open><summary>Symptoms</summary><div class="grid" id="symbody"></div></details>
+<details class="sub" open><summary>Arrival</summary><div class="grid"><div><label class="f">Arrival method</label><select id="am" style="width:100%"><option value="amb">Ambulance</option><option value="walk">Walk in</option><option value="fu">Follow up</option></select></div><div><label class="f">Destination</label><select id="ho" style="width:100%"><option value="RGH">Riverside General Hospital</option><option value="FC">Fallas Clinic</option></select></div></div></details>
 </details>
 <div class="card">
 <div class="split"><div class="bd"><svg id="body" viewBox="34 2 152 398"></svg></div><div id="panel"></div></div></div>
 <details class="card" id="medcard"><summary>Medicine</summary><div id="medbody"></div></details>
-<div class="card">
-<div class="lh"><label class="f">Treatment</label><button class="sm" id="cptx">Copy</button></div><textarea id="tx"></textarea>
-<div class="lh" style="margin-top:6px"><label class="f">Medicine used</label><button class="sm" id="cpsp">Copy</button></div><textarea id="sp" style="min-height:60px"></textarea>
+<details class="card" open><summary>Treatment</summary>
+<div class="lh" style="margin-top:8px"><label class="f">Treatment</label><button class="sm" id="cptx">Copy</button></div><textarea id="tx"></textarea>
+</details>
+<details class="card" open><summary>MDT</summary>
+<div class="lh" style="margin-top:8px"><label class="f">Medicine used</label><button class="sm" id="cpsp">Copy</button></div><textarea id="sp" style="min-height:60px"></textarea>
 <div class="lh" style="margin-top:6px"><label class="f">Clinical notes</label><button class="sm" id="cpcn">Copy</button></div><textarea id="cn" style="min-height:60px"></textarea>
+</details>
+<details class="card"><summary>Tools</summary>
 <div class="row" style="margin-top:8px">
 <button id="regen">Regenerate</button>
 <button class="d" id="reset">Reset</button>
@@ -67,8 +71,10 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <button id="bkx">Export backup</button>
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
-<div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
-<div id="ver">v1.2.1</div>
+<div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div>
+</details>
+<div class="hint" id="msg"></div>
+<div id="ver">v1.3.0</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';
@@ -121,7 +127,7 @@ const dose=(id,label,w)=>({id,label,w,type:'dose',txt:n=>'administered '+(NUMW[n
 const chk=(id,label,txt,sup,opts)=>({id,label,type:'check',txt,sup,opts});
 const BLOOD=['O-','O+','A-','A+','B-','B+','AB-','AB+'];
 const MEDS=[
- {title:'',items:[
+ {title:'Emergency medicine',items:[
   {id:'adren',label:'Adrenaline shot',type:'dose',sep:1,txt:n=>(n>1?(NUMW[n]||n)+' adrenaline shots':'adrenaline shot')+' administered for resuscitation',sup:n=>n+'x Adrenaline Shot'+(n>1?'s':'')},
   dose('pain','Painkillers','painkillers'),
   dose('abx','Antibiotics','antibiotics'),
@@ -148,12 +154,14 @@ function drawMeds(){
  const cell=it=>it.type==='dose'
   ?`<div><label class="f">${it.label}</label><div class="st"><button data-m="${it.id}" data-d="-1">&minus;</button><input readonly value="${m[it.id]||0}"><button data-m="${it.id}" data-d="1">+</button></div></div>`
   :`<div style="display:flex;align-items:center;gap:6px"><label class="chk" style="flex:1 1 auto;min-width:0"><input type="checkbox" data-mc="${it.id}" ${m[it.id]?'checked':''}>${it.label}</label>${it.opts?`<select data-mo="${it.id}" style="flex:0 0 64px;width:64px;padding:6px 2px;font-size:13px;${m[it.id]?'':'display:none'}">${optsOf(it,pt).map(o=>`<option ${optSel(it,m,pt)===o?'selected':''}>${o}</option>`).join('')}</select>`:''}</div>`;
- $('medbody').innerHTML=MEDS.map(g=>{const r=`<div class="grid mg">${g.items.map(cell).join('')}</div>`;return g.collapsed?`<details class="msub"><summary>${g.title}</summary><div style="height:6px"></div>${r}</details>`:(g.title?`<div class="mt">${g.title}</div>`:'')+r}).join('');
+ const was=[...document.querySelectorAll('#medbody details.msub')].map(d=>d.open);
+ $('medbody').innerHTML=MEDS.map(g=>`<details class="msub" open><summary>${g.title}</summary><div style="height:6px"></div><div class="grid mg">${g.items.map(cell).join('')}</div></details>`).join('');
+ document.querySelectorAll('#medbody details.msub').forEach((d,i)=>{if(i<was.length)d.open=was[i]});
 }
 const BT_OK={'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':BLOOD};
 function showBT(){const v=cur().bt||'';$('btc').textContent=v?'Compatible: '+BT_OK[v].join(', '):''}
 function initMeds(){
- $('bt').innerHTML='<option value="">-</option>'+BLOOD.map(o=>'<option>'+o+'</option>').join('');$('bt').onchange=e=>{cur().bt=e.target.value;showBT();const op=document.querySelector('.msub');const was=op&&op.open;drawMeds();if(was)document.querySelector('.msub').open=true;refreshOut()};
+ $('bt').innerHTML='<option value="">-</option>'+BLOOD.map(o=>'<option>'+o+'</option>').join('');$('bt').onchange=e=>{cur().bt=e.target.value;showBT();drawMeds();refreshOut()};
  const b=$('medbody');
  b.addEventListener('click',e=>{const x=e.target.closest('button[data-m]');if(!x)return;const m=cur().meds=cur().meds||{},id=x.dataset.m,n=Math.max(0,Math.min(20,(m[id]||0)+(+x.dataset.d)));m[id]=n;x.parentNode.querySelector('input').value=n;refreshOut()});
  b.addEventListener('change',e=>{const m=cur().meds=cur().meds||{},t=e.target;
