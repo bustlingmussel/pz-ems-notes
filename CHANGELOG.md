@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+- "Patient info & vitals" is now split into subcategories: Patient name & date (open by default), Vitals (closed), Symptoms (closed) and Arrival (closed). Blood type moved into Vitals.
+- Symptoms: new checkboxes for unconscious, breathing heavily (renamed from "heavy breathing"), coughing, bleeding, in pain, limping, nauseous, running fever and off color, in that order.
+- Arrival: a dropdown for arrival method (Ambulance by default, Walk in, Follow up) and one for destination (Riverside General Hospital by default, Fallas Clinic).
+- The treatment field now starts, after the vitals line, with an arrival sentence built from those choices, for example "PT transported by ambulance to RGH and admitted to ER, unconscious and bleeding." Walk in reads "PT presented to RGH requesting treatment" and Follow up reads "PT presented to RGH for follow-up". Checked symptoms follow the comma; with none checked the sentence just ends.
+- The "PT observed breathing heavily" and "PT appeared off color" lines are removed from the clinical notes.
+- Symptoms auto-check once when their trigger first appears and can be unchecked freely: unconscious when adrenaline is used, in pain when painkillers are used, bleeding when any laceration or abrasion is present, limping when a femur or tibia/fibula is fractured. A trigger has to switch off and on again before it checks the box again.
+- MANIFEST.md updated to match.
+
 ## 1.1.1
 - In the treatment line, any game year above 1997 now reads as 1997.X, where X is the number of years past 1997. For example 1998 shows as 1997.1 and 1999 as 1997.2 ("July 29th 1997.1, 3:00 PM"). 1997 and earlier are unchanged. The game date field itself still holds the real value.
 - MANIFEST.md updated to match.

@@ -6,9 +6,9 @@ This file describes what the app is, how it works, and how to change it. Read it
 
 A single-page, offline, dark-theme web app for writing EMS roleplay notes for Project Zomboid. The user marks injuries and treatments on a body diagram, and the app writes three copyable text fields in a fixed style:
 
-- **Treatment**: a date/time line, a vitals line, then the treatment sentences.
+- **Treatment**: a date/time line, a vitals line, then an arrival sentence followed by the treatment sentences.
 - **Medicine used**: a supply list such as `1x Suture Needle, 2x Bandages, 1x Dose Painkillers`.
-- **Clinical notes**: observations, a CT scan note when needed, and a return note.
+- **Clinical notes**: a CT scan note when needed and a return note.
 
 It is used mostly on an Android phone. Everything must work offline, with touch-friendly controls and copy buttons.
 
@@ -28,12 +28,25 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 
 All data is stored in the browser's `localStorage`:
 
-- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, heavy, off, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`.
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `at` remembers which symptom triggers were active last time (see Symptoms).
 - `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see section 4).
 
 `tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
 
 Export backup and Import backup write and read a JSON file `{app:'pzems', data, cal}`.
+
+### Patient info & vitals panel
+
+A collapsible card with four collapsible subcategories, in this order:
+
+- **Patient name & date** (open by default): patient name, date & time, game date & time.
+- **Vitals** (closed): pulse, haemoglobin, blood pressure, blood volume, blood type.
+- **Symptoms** (closed): unconscious, breathing heavily, coughing, bleeding, in pain, limping, nauseous, running fever, off color. The order is deliberate (airway/breathing/circulation first, then complaints) and is the order they appear in the treatment sentence. The list is the `SY` array.
+- **Arrival** (closed): arrival method dropdown (Ambulance default, Walk in, Follow up) and destination dropdown (Riverside General Hospital default = `RGH`, Fallas Clinic = `FC`).
+
+### Symptoms and auto-checks
+
+Symptoms are plain checkboxes the user can always change. `autoSym()` runs at the start of every `refreshOut()` and checks a box once when its trigger switches from off to on: unconscious when adrenaline count > 0, in pain when painkiller doses > 0, bleeding when any part has a laceration or abrasion (fractures, glass and bullets count, because they imply those), limping when a thigh (femur) or shin (tibia/fibula) is fractured. It never unchecks anything. If the user unchecks a box while its trigger is still on, it stays unchecked until the trigger turns off and on again. Records saved before this feature get their `at` filled from the current state without auto-checking anything.
 
 ### Body diagram and injuries
 
@@ -55,9 +68,10 @@ Export backup and Import backup write and read a JSON file `{app:'pzems', data, 
 
 ### Treatment text
 
-Sentences are built in this order by `gen()`:
+After the date line and vitals line, the sentences are built in this order by `gen()`:
 
-1. Removals and bandage replacements (these come first).
+0. Arrival sentence: `PT <transported by ambulance | presented> to <RGH | FC> <and admitted to ER | requesting treatment | for follow-up>, <symptoms>.` Ambulance gives `transported by ambulance` and `and admitted to ER`; Walk in gives `presented` and `requesting treatment`; Follow up gives `presented` and `for follow-up`. Checked symptoms are joined with commas and `and` (no serial comma): `PT transported by ambulance to RGH and admitted to ER, unconscious, bleeding and in pain.` With no symptoms the comma and list are omitted. The sentence is always present.
+1. Removals and bandage replacements.
 2. Infection groups, merged across injury types.
 3. Glass, bullet, laceration and burn treatment, then abrasions. Abrasions that sit on a cast-eligible fracture are not listed here, because the fracture sentence covers their bandage.
 4. Fractures. Non-cast parts with comfrey get `Comfrey poultice applied to skull fracture.` Cast-eligible fractures get one sentence per treatment set: `Both femurs, lower leg bones and ankles fractured, administered comfrey poultices, bandages, and plaster casts for each.` Items in the list: comfrey poultices (only if applied), bandages (only if the fracture's abrasion is the part's bandage source, so not when a laceration or burn on the same part already supplies it), and plaster casts. The list uses a serial comma. `for each` is added when more than one part is in the set, and items go singular when only one part is. Parts with different comfrey/bandage/infection status become separate sentences. Then `Additional fracture observed on skull.` for non-cast parts.
@@ -85,9 +99,8 @@ A collapsible section under the diagram. Adrenaline shot and the dose medicines 
 
 ### Clinical notes
 
-Built in this order:
+Built in this order (symptoms are no longer written here; they go in the arrival sentence):
 
-- `PT observed breathing heavily.` and `PT appeared off color.` from the two checkboxes.
 - If any fracture is on a part that cannot take a cast: `PT advised to contact radiology to schedule CT scan.` (`CT scans` when more than one such part).
 - The return note: `PT advised to return in a few days for bandage, suture, and plaster cast removal.` It names every removal present (bandage, suture, plaster cast), using a serial comma for three and `and` for two. The time is the longest present: bandage = `a few hours`, suture = `a couple days`, plaster cast = `a few days`.
 
@@ -119,12 +132,12 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing
 
-- Push changes to `main` with one commit containing `index.html` and `CHANGELOG.md`. GitHub Pages redeploys in a minute or two. Ask the user to close and reopen the app twice so the service worker loads the new copy, and check the footer version.
+- Push changes to `main` with one commit containing `index.html` and `CHANGELOG.md` (plus `MANIFEST.md` when the docs change). GitHub Pages redeploys in a minute or two. Ask the user to close and reopen the app twice so the service worker loads the new copy, and check the footer version.
 - The GitHub connector adds one trailing newline to pushed files. To verify a push, compare the file's git blob SHA with `sha1("blob <bytes>\0" + content + "\n")`.
 - Every push needs the user's approval first.
 
