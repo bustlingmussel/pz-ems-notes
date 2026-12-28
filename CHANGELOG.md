@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8
+- When both forearms or both shins are fractured, the text now reads "both forearm bones" and "both lower leg bones" (comfrey line: "both forearm" and "both lower leg fractures").
+- The small text under the selected body part's title now shows its bone (for example Head -> Skull, Upper arm -> Humerus, Hand -> Wrist) instead of the plaster cast note.
+
 ## 1.0.7
 - The "both ..." wording now applies to every paired bone, not just wrists and ankles. Examples: "Both femurs fractured, administered plaster casts." and "Comfrey poultice applied to both femur fractures." Plurals used: humeri, radii/ulnae, femurs, tibiae/fibulae.
 
