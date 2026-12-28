@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+- In the treatment line, any game year above 1997 now reads as 1997.X, where X is the number of years past 1997. For example 1998 shows as 1997.1 and 1999 as 1997.2 ("July 29th 1997.1, 3:00 PM"). 1997 and earlier are unchanged. The game date field itself still holds the real value.
+- MANIFEST.md updated to match.
+
 ## 1.1.0
 - Adrenaline shot now uses the up and down controls like painkillers, antibiotics and beta blockers. One shot reads "Adrenaline shot administered for resuscitation."; more read "Two adrenaline shots administered for resuscitation." The supply list shows "2x Adrenaline Shots". Patients saved with the old checkbox are read as one shot.
 - A fracture on a part that cannot take a plaster cast (skull, cervical spine, ribs, lumbar spine, pelvis) adds "PT advised to contact radiology to schedule CT scan." to the clinical notes ("CT scans" when more than one).

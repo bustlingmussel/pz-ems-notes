@@ -73,7 +73,7 @@ Wording that is intentionally fixed:
 - Infection with wild garlic: `infection treated with wild garlic poultice`.
 - No comma between an injury phrase and its action unless the existing code already adds one. Example: `Laceration on left forearm stitched, infection treated with sterilized bandage.`
 - Vitals line: `P: 62, BP: 124/82, Hb: 15, V: 5000` (commas between items).
-- Game date line: `July 29th 1998, 3:00 PM`.
+- Game date line: `July 29th 1997, 3:00 PM`. Any game year above 1997 is written as `1997.X`, where X is the years past 1997 (1998 -> `1997.1`, 1999 -> `1997.2`). Only the treatment line does this; the game date field and the clock keep the real year.
 - Bone names: hand fracture = wrist, foot fracture = ankle, singular for one side (`Left wrist fractured`). When left and right are both selected they merge as `both ...` using the plural in `BASES[...].bp`: wrists, ankles, femurs, humeri, forearm bones, lower leg bones. When every item in a list is a pair, `both` is said once (`Both femurs, lower leg bones and ankles`). Non-paired bones keep the side prefix (`Right wrist and left femur`). Other body-part wording (`both hands`, `both thighs`) comes from `names()`.
 - In the three text fields the patient is always `PT`, never `patient`. (Interface labels such as "Patient name" keep the full word.)
 

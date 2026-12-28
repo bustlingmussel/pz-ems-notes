@@ -64,7 +64,7 @@ label.bt{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
-<div id="ver">v1.1.0</div>
+<div id="ver">v1.1.1</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';
@@ -227,7 +227,7 @@ const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
  const body=s.map(x=>x.charAt(0).toUpperCase()+x.slice(1)+'.').join(' ');
  const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
  let gd='';const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(pt.gdt||'');
- if(m){const hr=+m[4].slice(0,2),mi=m[4].slice(3);const dd=+m[3],ord=dd+((dd%100>=11&&dd%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[dd%10]||'th'));gd=MN[+m[2]-1]+' '+ord+' '+m[1]+', '+((hr%12)||12)+':'+mi+' '+(hr<12?'AM':'PM')}
+ if(m){const hr=+m[4].slice(0,2),mi=m[4].slice(3);const dd=+m[3],ord=dd+((dd%100>=11&&dd%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[dd%10]||'th'));gd=MN[+m[2]-1]+' '+ord+' '+(+m[1]>1997?'1997.'+(+m[1]-1997):m[1])+', '+((hr%12)||12)+':'+mi+' '+(hr<12?'AM':'PM')}
  const f=x=>x||'-';
  const vit='P: '+f(pt.v.pulse)+', BP: '+f(pt.v.bp)+', Hb: '+f(pt.v.hb)+', V: '+f(pt.v.bv);
  const tx=[gd,vit,body].filter(x=>x).join('\n');
