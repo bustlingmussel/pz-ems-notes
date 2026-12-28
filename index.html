@@ -64,7 +64,7 @@ label.bt{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
-<div id="ver">v1.0.9</div>
+<div id="ver">v1.1.0</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';
@@ -111,7 +111,7 @@ const chk=(id,label,txt,sup,opts)=>({id,label,type:'check',txt,sup,opts});
 const BLOOD=['O-','O+','A-','A+','B-','B+','AB-','AB+'];
 const MEDS=[
  {title:'',items:[
-  chk('adren','Adrenaline shot',()=>'adrenaline shot administered for resuscitation',()=>'1x Adrenaline Shot'),
+  {id:'adren',label:'Adrenaline shot',type:'dose',sep:1,txt:n=>(n>1?(NUMW[n]||n)+' adrenaline shots':'adrenaline shot')+' administered for resuscitation',sup:n=>n+'x Adrenaline Shot'+(n>1?'s':'')},
   dose('pain','Painkillers','painkillers'),
   dose('abx','Antibiotics','antibiotics'),
   dose('beta','Beta Blockers','beta blockers')]},
@@ -129,11 +129,11 @@ const MEDS=[
 MEDS.forEach(g=>g.items.forEach(it=>{if(it.id==='saline'){it.jg='fl';it.jp=0}if(it.id==='blood'){it.jg='fl';it.jp=1}}));
 const optsOf=(it,p)=>typeof it.opts==='function'?it.opts(p):it.opts;
 const optSel=(it,m,p)=>{const l=optsOf(it,p);return l&&(l.includes(m[it.id+'_o'])?m[it.id+'_o']:l[0])};
-function medTexts(m,p){const FL=[],OT=[],DS=[],MB=[],MS=[],OS=[],sp=[];MEDS.forEach(g=>g.items.forEach(it=>{const v=m[it.id];if(!v)return;const o=optSel(it,m,p||{});
- if(it.jg)FL.push({p:it.jp,x:it.txt(v,o),s:it.sup(v,o)});else if(it.type==='dose')DS.push({n:v,w:it.w,s:it.sup(v,o)});else if(g.title==='Mobility aids'){MB.push(it.txt(v,o));MS.push(it.sup(v,o))}else{OT.push(it.txt(v,o));OS.push(it.sup(v,o))}}));
+function medTexts(m,p){if(m.adren===true)m.adren=1;const FL=[],OT=[],DS=[],MB=[],MS=[],OS=[],sp=[];MEDS.forEach(g=>g.items.forEach(it=>{const v=m[it.id];if(!v)return;const o=optSel(it,m,p||{});
+ if(it.jg)FL.push({p:it.jp,x:it.txt(v,o),s:it.sup(v,o)});else if(it.type==='dose'&&!it.sep)DS.push({n:v,w:it.w,s:it.sup(v,o)});else if(g.title==='Mobility aids'){MB.push(it.txt(v,o));MS.push(it.sup(v,o))}else{OT.push(it.txt(v,o));OS.push(it.sup(v,o))}}));
  const t=[];FL.sort((x,y)=>x.p-y.p).forEach(x=>sp.push(x.s));OS.forEach(x=>sp.push(x));{const G={};DS.forEach(d=>(G[d.n]=G[d.n]||[]).push(d.s));Object.keys(G).forEach(n=>G[n].forEach(s=>sp.push(s)))}MS.forEach(x=>sp.push(x));if(FL.length)t.push(FL.sort((x,y)=>x.p-y.p).map(x=>x.x).join(', '));OT.forEach(x=>t.push(x));if(DS.length){const G={};DS.forEach(d=>(G[d.n]=G[d.n]||[]).push(d.w));t.push('administered '+jn(Object.keys(G).map(n=>(NUMW[n]||n)+(n==1?' dose':' doses')+(G[n].length>1?' each':'')+' of '+jn(G[n])))) }MB.forEach(x=>t.push(x));return{t,sp}}
 function drawMeds(){
- const pt=cur(),m=pt.meds=pt.meds||{};
+ const pt=cur(),m=pt.meds=pt.meds||{};if(m.adren===true)m.adren=1;
  const cell=it=>it.type==='dose'
   ?`<div><label class="f">${it.label}</label><div class="st"><button data-m="${it.id}" data-d="-1">&minus;</button><input readonly value="${m[it.id]||0}"><button data-m="${it.id}" data-d="1">+</button></div></div>`
   :`<div style="display:flex;align-items:center;gap:6px"><label class="chk" style="flex:1 1 auto;min-width:0"><input type="checkbox" data-mc="${it.id}" ${m[it.id]?'checked':''}>${it.label}</label>${it.opts?`<select data-mo="${it.id}" style="flex:0 0 64px;width:64px;padding:6px 2px;font-size:13px;${m[it.id]?'':'display:none'}">${optsOf(it,pt).map(o=>`<option ${optSel(it,m,pt)===o?'selected':''}>${o}</option>`).join('')}</select>`:''}</div>`;
@@ -184,7 +184,7 @@ function gen(pt){
  const split=ids=>[ids.filter(i=>!L.plLac.includes(i)),ids.filter(i=>L.plLac.includes(i))];
  const burnS=(ids,p)=>(ids.length>1?'burns':'burn')+' on '+names(ids,1)+(p?' bandaged and treated with plantain poultice':' bandaged');
  const L={bRepG:[],bRep:[],bRem:[],bPl:[],sRem:[],cRem:[],burnCov:[],glass:[],bullet:[],lacPlain:[],abr:[],burn:[],fracCast:[],fracNo:[],bruise:[],inf:[],plLac:[],plBurn:[],com:[],gar:[],infNo:[]};
- let suture=0,band=0,cast=0,com=0,pla=0,gar=0;
+ let suture=0,band=0,cast=0,com=0,pla=0,gar=0,ctN=0;
  PARTS.forEach(p=>{
   const e=eff(pt.parts[p.id]);
   if(e.glass)L.glass.push(p.id);
@@ -194,7 +194,7 @@ function gen(pt){
   if(e.abrasion&&!e.laceration&&!e.burn)L.abr.push(p.id);
   if(e.burn){(e.laceration?L.burnCov:L.burn).push(p.id);if(e.pc.burn){pla++;L.plBurn.push(p.id)}}
   if(e.fracture){if(castOK(p)){cast++;L.fracCast.push(p.id)}else if(!e.pc.fracture)L.fracNo.push(p.id);if(e.pc.fracture){com++;L.com.push(p.id)}}
-  if(e.bruising)L.bruise.push(p.id);
+  if(e.fracture&&!castOK(p))ctN++;if(e.bruising)L.bruise.push(p.id);
   if(e.bandageRem)(e.infection?(e.pc.infection?L.bRepG:L.bRep):e.pc.bandageRem?L.bPl:L.bRem).push(p.id);if(e.sutureRem)L.sRem.push(p.id);if(e.castRem&&castOK(p))L.cRem.push(p.id);
   if(e.infection){if(e.pc.infection){gar++;if(!e.bandageRem)L.gar.push(p.id)}else if(!e.bandageRem)L.infNo.push(p.id)}
  });
@@ -233,8 +233,8 @@ const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
  const tx=[gd,vit,body].filter(x=>x).join('\n');
  const it=[];const add=(n,w)=>{if(n)it.push(n+'x '+w+(n>1?'s':''))};
  add(suture,'Suture Needle');add(band,'Bandage');add(com,'Comfrey Poultice');add(pla,'Plantain Poultice');add(gar,'Wild Garlic Poultice');add(cast,'Plaster Cast');mt.sp.forEach(x=>it.push(x));
- const cn=[];if(pt.heavy)cn.push('Patient observed breathing heavily.');if(pt.off)cn.push('Patient appeared off color.');
- {const y=[];if(band)y.push('a couple days for bandage removal');if(suture)y.push('a few days for suture removal');if(cast)y.push('a week for plaster cast removal');if(y.length)cn.push('Patient advised to follow up in '+(y.length>2?y.slice(0,-1).join(', ')+', and '+y[y.length-1]:y.join(' and '))+'.')}
+ const cn=[];if(pt.heavy)cn.push('PT observed breathing heavily.');if(pt.off)cn.push('PT appeared off color.');
+ {if(ctN)cn.push('PT advised to contact radiology to schedule CT scan'+(ctN>1?'s':'')+'.');const y=[];if(band)y.push('bandage');if(suture)y.push('suture');if(cast)y.push('plaster cast');if(y.length){const t=cast?'a few days':suture?'a couple days':'a few hours';cn.push('PT advised to return in '+t+' for '+(y.length>2?y.slice(0,-1).join(', ')+', and '+y[y.length-1]:y.join(' and '))+' removal.')}}
  return{tx,sp:it.join(', '),cn:cn.join(' ')};
 }
 function refreshOut(force){

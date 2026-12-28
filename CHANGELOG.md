@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+- Adrenaline shot now uses the up and down controls like painkillers, antibiotics and beta blockers. One shot reads "Adrenaline shot administered for resuscitation."; more read "Two adrenaline shots administered for resuscitation." The supply list shows "2x Adrenaline Shots". Patients saved with the old checkbox are read as one shot.
+- A fracture on a part that cannot take a plaster cast (skull, cervical spine, ribs, lumbar spine, pelvis) adds "PT advised to contact radiology to schedule CT scan." to the clinical notes ("CT scans" when more than one).
+- "Patient" is now "PT" in the text fields: "PT observed breathing heavily.", "PT appeared off color."
+- The return note now reads "PT advised to return in a few days for bandage, suture, and plaster cast removal." It names every removal present and uses the longest time: bandages a few hours, suture removal a couple days, plaster cast removal a few days.
+- MANIFEST.md updated to match.
+
 ## 1.0.9
 - Fracture treatment is now one sentence per treatment set. Comfrey poultices and bandages are folded into the plaster cast sentence, for example "Both femurs, lower leg bones and ankles fractured, administered comfrey poultices, bandages, and plaster casts for each." The separate comfrey sentence and the separate abrasion bandage line no longer repeat those parts.
 - When every item in a list is a left/right pair, "both" is said once ("Both femurs, lower leg bones and ankles").

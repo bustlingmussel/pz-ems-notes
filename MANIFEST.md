@@ -8,7 +8,7 @@ A single-page, offline, dark-theme web app for writing EMS roleplay notes for Pr
 
 - **Treatment**: a date/time line, a vitals line, then the treatment sentences.
 - **Medicine used**: a supply list such as `1x Suture Needle, 2x Bandages, 1x Dose Painkillers`.
-- **Clinical notes**: observations and a follow-up line.
+- **Clinical notes**: observations, a CT scan note when needed, and a return note.
 
 It is used mostly on an Android phone. Everything must work offline, with touch-friendly controls and copy buttons.
 
@@ -63,7 +63,7 @@ Sentences are built in this order by `gen()`:
 4. Fractures. Non-cast parts with comfrey get `Comfrey poultice applied to skull fracture.` Cast-eligible fractures get one sentence per treatment set: `Both femurs, lower leg bones and ankles fractured, administered comfrey poultices, bandages, and plaster casts for each.` Items in the list: comfrey poultices (only if applied), bandages (only if the fracture's abrasion is the part's bandage source, so not when a laceration or burn on the same part already supplies it), and plaster casts. The list uses a serial comma. `for each` is added when more than one part is in the set, and items go singular when only one part is. Parts with different comfrey/bandage/infection status become separate sentences. Then `Additional fracture observed on skull.` for non-cast parts.
 5. Bruising.
 6. Fluids and blood: `Fluid resuscitation performed with saline solution, blood transfused with O-.`
-7. Adrenaline.
+7. Adrenaline: `Adrenaline shot administered for resuscitation.` or, for several, `Two adrenaline shots administered for resuscitation.` (supply line `2x Adrenaline Shots`).
 8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.`
 9. Mobility aids (wheelchair, crutches).
 
@@ -75,17 +75,21 @@ Wording that is intentionally fixed:
 - Vitals line: `P: 62, BP: 124/82, Hb: 15, V: 5000` (commas between items).
 - Game date line: `July 29th 1998, 3:00 PM`.
 - Bone names: hand fracture = wrist, foot fracture = ankle, singular for one side (`Left wrist fractured`). When left and right are both selected they merge as `both ...` using the plural in `BASES[...].bp`: wrists, ankles, femurs, humeri, forearm bones, lower leg bones. When every item in a list is a pair, `both` is said once (`Both femurs, lower leg bones and ankles`). Non-paired bones keep the side prefix (`Right wrist and left femur`). Other body-part wording (`both hands`, `both thighs`) comes from `names()`.
+- In the three text fields the patient is always `PT`, never `patient`. (Interface labels such as "Patient name" keep the full word.)
 
 The Medicine used list follows the same order as the treatment text.
 
 ### Medicine panel
 
-A collapsible section under the diagram. Dose medicines use steppers. Adrenaline, saline, blood bag, wheelchair and crutches use checkboxes. Non-emergency medicines (sleeping pills, antidepressants, vitamins) are collapsed. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight.
+A collapsible section under the diagram. Adrenaline shot and the dose medicines (painkillers, antibiotics, beta blockers) use up/down steppers. Saline, blood bag, wheelchair and crutches use checkboxes. Non-emergency medicines (sleeping pills, antidepressants, vitamins) are collapsed. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
 
 ### Clinical notes
 
-- `Patient observed breathing heavily.` and `Patient appeared off color.` come from the two checkboxes.
-- The follow-up line goes last: bandage -> `a couple days`, sutures -> `a few days`, plaster cast -> `a week`. Example: `Patient advised to follow up in a couple days for bandage removal, a few days for suture removal, and a week for plaster cast removal.` Two items use `and` with no comma.
+Built in this order:
+
+- `PT observed breathing heavily.` and `PT appeared off color.` from the two checkboxes.
+- If any fracture is on a part that cannot take a cast: `PT advised to contact radiology to schedule CT scan.` (`CT scans` when more than one such part).
+- The return note: `PT advised to return in a few days for bandage, suture, and plaster cast removal.` It names every removal present (bandage, suture, plaster cast), using a serial comma for three and `and` for two. The time is the longest present: bandage = `a few hours`, suture = `a couple days`, plaster cast = `a few days`.
 
 ## 4. Game clock
 
@@ -115,7 +119,7 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing
