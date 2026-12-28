@@ -64,14 +64,14 @@ label.bt{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
-<div id="ver">v1.0.4</div>
+<div id="ver">v1.0.5</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';
 const INJ=['bruising','abrasion','laceration','fracture','burn','bullet','glass','infection','bandageRem','sutureRem','castRem'];
 const INJLBL={bruising:'Bruising',abrasion:'Abrasion',laceration:'Laceration',fracture:'Fracture',burn:'Burn',bullet:'Bullet',glass:'Glass',infection:'Infection',bandageRem:'Bandage removal',sutureRem:'Suture removal',castRem:'Plaster cast removal'};
 const POUL={fracture:'Comfrey',laceration:'Plantain',burn:'Plantain',infection:'Wild garlic'};
-const BASES={upperarm:{l:'upper arm',pl:'upper arms',bone:'humerus',cast:1},forearm:{l:'forearm',pl:'forearms',bone:'radius/ulna',cast:1},hand:{l:'hand',pl:'hands',bone:'wrists',cast:1},thigh:{l:'thigh',pl:'thighs',bone:'femur',cast:1},shin:{l:'shin',pl:'shins',bone:'tibia/fibula',cast:1},foot:{l:'foot',pl:'feet',bone:'ankles',cast:1}};
+const BASES={upperarm:{l:'upper arm',pl:'upper arms',bone:'humerus',cast:1},forearm:{l:'forearm',pl:'forearms',bone:'radius/ulna',cast:1},hand:{l:'hand',pl:'hands',bone:'wrist',cast:1},thigh:{l:'thigh',pl:'thighs',bone:'femur',cast:1},shin:{l:'shin',pl:'shins',bone:'tibia/fibula',cast:1},foot:{l:'foot',pl:'feet',bone:'ankle',cast:1}};
 const PARTS=[
 {id:'head',n:'head',x:90,y:6,w:40,h:48,sh:'e'},
 {id:'neck',n:'neck',x:100,y:56,w:20,h:14},

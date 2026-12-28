@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.5
+- Hand and foot fractures now use singular names: "left wrist" and "right ankle" instead of "left wrists" and "right ankles". Fractures on both sides read as, for example, "right wrist and left wrist".
+
 ## 1.0.4
 - Hand fractures now read "wrists" and foot fractures read "ankles" instead of metacarpals and metatarsals.
 
