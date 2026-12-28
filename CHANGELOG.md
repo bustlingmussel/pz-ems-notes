@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.7
+- The "both ..." wording now applies to every paired bone, not just wrists and ankles. Examples: "Both femurs fractured, administered plaster casts." and "Comfrey poultice applied to both femur fractures." Plurals used: humeri, radii/ulnae, femurs, tibiae/fibulae.
+
 ## 1.0.6
 - When both hands or both feet have a fracture, the text now reads "both wrists" or "both ankles" (for example "Both wrists fractured, administered plaster casts.") instead of listing each side.
 

@@ -64,14 +64,14 @@ label.bt{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div><div class="hint" id="msg"></div></div>
-<div id="ver">v1.0.6</div>
+<div id="ver">v1.0.7</div>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='pzems_v1';
 const INJ=['bruising','abrasion','laceration','fracture','burn','bullet','glass','infection','bandageRem','sutureRem','castRem'];
 const INJLBL={bruising:'Bruising',abrasion:'Abrasion',laceration:'Laceration',fracture:'Fracture',burn:'Burn',bullet:'Bullet',glass:'Glass',infection:'Infection',bandageRem:'Bandage removal',sutureRem:'Suture removal',castRem:'Plaster cast removal'};
 const POUL={fracture:'Comfrey',laceration:'Plantain',burn:'Plantain',infection:'Wild garlic'};
-const BASES={upperarm:{l:'upper arm',pl:'upper arms',bone:'humerus',cast:1},forearm:{l:'forearm',pl:'forearms',bone:'radius/ulna',cast:1},hand:{l:'hand',pl:'hands',bone:'wrist',bp:'wrists',cast:1},thigh:{l:'thigh',pl:'thighs',bone:'femur',cast:1},shin:{l:'shin',pl:'shins',bone:'tibia/fibula',cast:1},foot:{l:'foot',pl:'feet',bone:'ankle',bp:'ankles',cast:1}};
+const BASES={upperarm:{l:'upper arm',pl:'upper arms',bone:'humerus',bp:'humeri',cast:1},forearm:{l:'forearm',pl:'forearms',bone:'radius/ulna',bp:'radii/ulnae',cast:1},hand:{l:'hand',pl:'hands',bone:'wrist',bp:'wrists',cast:1},thigh:{l:'thigh',pl:'thighs',bone:'femur',bp:'femurs',cast:1},shin:{l:'shin',pl:'shins',bone:'tibia/fibula',bp:'tibiae/fibulae',cast:1},foot:{l:'foot',pl:'feet',bone:'ankle',bp:'ankles',cast:1}};
 const PARTS=[
 {id:'head',n:'head',x:90,y:6,w:40,h:48,sh:'e'},
 {id:'neck',n:'neck',x:100,y:56,w:20,h:14},
@@ -89,7 +89,7 @@ const PM={};PARTS.forEach(p=>PM[p.id]=p);
 const castOK=p=>!!p.base;
 const NB={head:'skull',neck:'cervical spine',torsoU:'ribs',torsoL:'lumbar spine',groin:'pelvis'};
 const bone=p=>p.base?p.side+' '+BASES[p.base].bone:NB[p.id];
-const bones=ids=>{const out=[],used={};ids.forEach(id=>{const p=PM[id];if(p.base&&BASES[p.base].bp){const o=(p.side==='right'?'l_':'r_')+p.base;if(ids.includes(o)){if(used[p.base])return;used[p.base]=1;out.push('both '+BASES[p.base].bp);return}}out.push(bone(p))});return out};
+const bones=(ids,adj)=>{const out=[],used={};ids.forEach(id=>{const p=PM[id];if(p.base){const o=(p.side==='right'?'l_':'r_')+p.base;if(ids.includes(o)){if(used[p.base])return;used[p.base]=1;out.push('both '+(adj?BASES[p.base].bone:BASES[p.base].bp));return}}out.push(bone(p))});return out};
 const jn=b=>b.length<2?b.join(''):b.slice(0,-1).join(', ')+' and '+b[b.length-1];
 
 let selPart=null;
@@ -219,7 +219,7 @@ const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
  if(L.abr.length)s.push('bandages applied to abrasions on '+names(L.abr,1));
  [L.burn.filter(i=>!L.plBurn.includes(i)),L.burn.filter(i=>L.plBurn.includes(i))].forEach((g,k)=>{if(g.length)s.push(burnS(g,k))});
  [L.burnCov.filter(i=>!L.plBurn.includes(i)),L.burnCov.filter(i=>L.plBurn.includes(i))].forEach((g,k)=>{if(g.length)s.push((g.length>1?'burns':'burn')+' on '+names(g,1)+(k?' treated with plantain poultice':' covered by the same bandage'))});
- [0,1,2].forEach(v=>{const g=L.com.filter(id=>infC(id)===v);if(g.length)s.push('comfrey poultice applied to '+jn(bones(g).map(x=>x.replace(/^both (wrist|ankle)s$/,'both $1')))+(g.length>1?' fractures':' fracture')+tail(v,g.length))});
+ [0,1,2].forEach(v=>{const g=L.com.filter(id=>infC(id)===v);if(g.length)s.push('comfrey poultice applied to '+jn(bones(g,1))+(g.length>1?' fractures':' fracture')+tail(v,g.length))});
  [0,1,2].forEach(v=>{const g=L.fracCast.filter(id=>infF(id)===v);if(g.length){const b=bones(g);s.push(jn(b)+' fractured, administered plaster '+(g.length>1?'casts':'cast')+tail(v,g.length))}});
  [0,1,2].forEach(v=>{const g=L.fracNo.filter(id=>infF(id)===v);if(g.length)s.push(((L.fracCast.length||L.com.length)?'additional ':'')+(g.length>1?'fractures':'fracture')+' observed on '+jn(bones(g))+tail(v,g.length))});
  if(L.bruise.length)s.push('bruising observed on '+names(L.bruise,1));
