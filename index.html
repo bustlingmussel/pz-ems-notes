@@ -37,7 +37,7 @@ input[type=datetime-local]{font-size:13px;padding:8px 4px;min-width:0}summary{cu
 label.bt{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius:6px;padding:9px;cursor:pointer;display:inline-block}
 details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.sub>summary{font-size:14px}details.sub>.grid{margin-top:8px;margin-bottom:2px}
 #ver{text-align:center;color:#666;font-size:11px;margin:18px 0 6px}
-#btc:empty{display:none}.bpl{position:relative}.bpl::after{content:"";position:absolute;left:25%;right:25%;top:50%;border-top:1px solid #666}
+.pend{font-size:12px;color:#e0a040;margin:0 0 4px}.pend:empty{display:none}#btc:empty{display:none}.bpl{position:relative}.bpl::after{content:"";position:absolute;left:25%;right:25%;top:50%;border-top:1px solid #666}
 </style></head><body>
 <h1>PZ EMS Notes</h1>
 <div class="row">
@@ -58,9 +58,9 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <div class="split" style="margin-top:8px"><div class="bd"><svg id="body" viewBox="34 2 152 398"></svg></div><div id="panel"></div></div></details>
 <details class="card" id="medcard"><summary>Medicine</summary><div id="medbody"></div></details>
 <details class="card" open><summary>MDT</summary>
-<div class="lh" style="margin-top:8px"><label class="f">Treatment</label><button class="sm" id="cptx">Copy</button></div><textarea id="tx"></textarea>
-<div class="lh" style="margin-top:6px"><label class="f">Medicine used</label><button class="sm" id="cpsp">Copy</button></div><textarea id="sp" style="min-height:60px"></textarea>
-<div class="lh" style="margin-top:6px"><label class="f">Clinical notes</label><button class="sm" id="cpcn">Copy</button></div><textarea id="cn" style="min-height:60px"></textarea>
+<div class="lh" style="margin-top:8px"><label class="f">Treatment</label><button class="sm" id="cptx">Copy</button></div><div class="pend" id="pn_tx"></div><textarea id="tx"></textarea>
+<div class="lh" style="margin-top:6px"><label class="f">Medicine used</label><button class="sm" id="cpsp">Copy</button></div><div class="pend" id="pn_sp"></div><textarea id="sp" style="min-height:60px"></textarea>
+<div class="lh" style="margin-top:6px"><label class="f">Clinical notes</label><button class="sm" id="cpcn">Copy</button></div><div class="pend" id="pn_cn"></div><textarea id="cn" style="min-height:60px"></textarea>
 </details>
 <details class="card"><summary>Tools</summary>
 <div class="row" style="margin-top:8px">
@@ -73,7 +73,7 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div>
 </details>
 <div class="hint" id="msg"></div>
-<div id="ver">v1.8.0</div>
+<div id="ver">v1.9.0</div>
 <script>
 const $=id=>document.getElementById(id);
 document.querySelectorAll('details').forEach(d=>d.dataset.def=d.open?'1':'0');
@@ -158,7 +158,7 @@ const MEDS=[
 MEDS.forEach(g=>g.items.forEach(it=>{if(it.id==='saline'){it.jg='fl';it.jp=0}if(it.id==='blood'){it.jg='fl';it.jp=1}}));
 const MI={};MEDS.forEach(g=>g.items.forEach(it=>MI[it.id]=it));
 const optsOf=(it,p)=>typeof it.opts==='function'?it.opts(p):it.opts;
-const optSel=(it,m,p)=>{const l=optsOf(it,p);return l&&(l.includes(m[it.id+'_o'])?m[it.id+'_o']:l[0])};
+const optSel=(it,m,p)=>{const l=optsOf(it,p);if(!l)return l;const s=m[it.id+'_o'];return l.includes(s)?s:(p&&p.bt&&l.includes(p.bt)?p.bt:l[0])};
 function medTexts(m,p){if(m.adren===true)m.adren=1;const FL=[],OT=[],DS=[],MB=[],MS=[],OS=[],sp=[];MEDS.forEach(g=>g.items.forEach(it=>{const v=m[it.id];if(!v)return;const o=optSel(it,m,p||{});
  if(it.jg)FL.push({p:it.jp,x:it.txt(v,o),s:it.sup(v,o)});else if(it.type==='dose'&&!it.sep)DS.push({n:v,w:it.w,s:it.sup(v,o)});else if(g.title==='Mobility aids'){MB.push(it.txt(v,o));MS.push(it.sup(v,o))}else{OT.push(it.txt(v,o));OS.push(it.sup(v,o))}}));
  const t=[];FL.sort((x,y)=>x.p-y.p).forEach(x=>sp.push(x.s));OS.forEach(x=>sp.push(x));{const G={};DS.forEach(d=>(G[d.n]=G[d.n]||[]).push(d.s));Object.keys(G).forEach(n=>G[n].forEach(s=>sp.push(s)))}MS.forEach(x=>sp.push(x));if(FL.length)t.push(FL.sort((x,y)=>x.p-y.p).map(x=>x.x).join(', '));OT.forEach(x=>t.push(x));if(DS.length){const G={};DS.forEach(d=>(G[d.n]=G[d.n]||[]).push(d.w));t.push('administered '+jn(Object.keys(G).map(n=>(NUMW[n]||n)+(n==1?' dose':' doses')+(G[n].length>1?' each':'')+' of '+jn(G[n])))) }MB.forEach(x=>t.push(x));return{t,sp}}
@@ -181,8 +181,8 @@ function initMeds(){
   if(t.dataset.mc){m[t.dataset.mc]=t.checked;const s=t.closest('.mg').querySelector('select[data-mo="'+t.dataset.mc+'"]');if(s)s.style.display=t.checked?'':'none';refreshOut()}
   else if(t.dataset.mo){m[t.dataset.mo+'_o']=t.value;refreshOut()}});
 }
-function newPatient(){return{id:'p'+Date.now()+Math.floor(Math.random()*999),name:'',dt:nowLocal(),gdt:estGame(),v:{pulse:'62',bp:'124/82',hb:'15',bv:'5000'},am:'amb',ho:'RGH',don:false,ts:false,bvm:false,hbm:false,sy:{},meds:{},parts:{},tx:'',sp:'',tE:false,sE:false,at:{}}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.pts&&s.pts.length)return s}catch(e){}const p=newPatient();return{cur:p.id,pts:[p]}}
+function newPatient(){return{id:'p'+Date.now()+Math.floor(Math.random()*999),name:'',dt:nowLocal(),gdt:estGame(),v:{pulse:'62',bp:'124/82',hb:'15',bv:'5000'},am:'amb',ho:'RGH',don:false,ts:false,bvm:false,hbm:false,sy:{},meds:{},parts:{},tx:'',sp:'',tE:false,sE:false,at:{},pend:{},eb:{},lg:null}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.pts&&s.pts.length){s.pts.forEach(p=>{if(p.meds){delete p.meds.vit;delete p.meds.vit_o}});return s}}catch(e){}const p=newPatient();return{cur:p.id,pts:[p]}}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 const cur=()=>S.pts.find(p=>p.id===S.cur)||S.pts[0];
 
@@ -259,9 +259,9 @@ const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
  [['comfrey',X.com],['plantain',X.pla],['wild garlic',X.gar]].forEach(a=>{if(a[1].length)s.push(a[0]+(a[1].length>1?' poultices':' poultice')+' applied to '+names(a[1],1))});
  if(L.bruise.length)s.push('bruising observed on '+names(L.bruise,1));
  const mt=medTexts(pt.meds||{},pt);mt.t.forEach(x=>s.push(x));
- if(pt.don)s.push('PT\'s '+(pt.bt?pt.bt+' ':'')+'blood taken, no issues');
- {const am=pt.am||'amb',ho=pt.ho||'RGH',sy=SY.filter(a=>symGet(pt,a[0])).map(a=>a[2]);s.unshift('PT '+(am==='amb'&&!pt.don?'transported by ambulance':'presented')+' to '+ho+(pt.don?' requesting blood donation':am==='amb'?' and admitted to ER':am==='walk'?' requesting treatment':' for follow-up')+(sy.length?', '+jn(sy):''))}
- const body=s.map(x=>x.charAt(0).toUpperCase()+x.slice(1)+'.').join(' ');
+ const fmt=a=>a.map(x=>x.charAt(0).toUpperCase()+x.slice(1)+'.').join(' ');let body;
+ {const am=pt.am||'amb',ho=pt.ho||'RGH',sy=SY.filter(a=>symGet(pt,a[0])).map(a=>a[2]);const arr='PT '+(am==='amb'&&!pt.don?'transported by ambulance':'presented')+' to '+ho+(pt.don?' requesting blood donation':am==='amb'?' and admitted to ER':am==='walk'?' requesting treatment':' for follow-up')+(sy.length&&!pt.don?', '+jn(sy):'');
+  if(pt.don){if(sy.length)s.unshift('PT '+jn(sy));body=fmt([arr,'PT\'s '+(pt.bt?pt.bt+' ':'')+'blood taken, no issues'])+(s.length?'\n'+fmt(s):'')}else{s.unshift(arr);body=fmt(s)}}
  const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
  let gd='';const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(pt.gdt||'');
  if(m){const hr=+m[4].slice(0,2),mi=m[4].slice(3);const dd=+m[3],ord=dd+((dd%100>=11&&dd%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[dd%10]||'th'));gd=MN[+m[2]-1]+' '+ord+' '+(+m[1]>1997?'1997.'+(+m[1]-1997):m[1])+', '+((hr%12)||12)+':'+mi+' '+(hr<12?'AM':'PM')}
@@ -271,19 +271,29 @@ const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
  const it=[];const add=(n,w)=>{if(n)it.push(n+'x '+w+(n>1?'s':''))};
  add(suture,'Suture Needle');add(band,'Bandage');add(com,'Comfrey Poultice');add(pla,'Plantain Poultice');add(gar,'Wild Garlic Poultice');add(cast,'Plaster Cast');mt.sp.forEach(x=>it.push(x));if(pt.ts)it.push('1x Haemoglobin Test Strip');if(pt.don){it.push('1x Sterile Syringe');it.push('1x Empty Blood Bag')}
  const cn=[];
- {if(ctN)cn.push('PT advised to contact radiology to schedule CT scan'+(ctN>1?'s':'')+'.');if(+(pt.meds||{}).ivabx>0)cn.push('PT instructed to avoid smoking during recovery.');const y=[];if(band)y.push('bandage');if(suture)y.push('suture');if(cast)y.push('plaster cast');if(y.length){const t=cast?'a few days':suture?'a couple days':'a few hours';cn.push('PT advised to return in '+t+' for '+(y.length>2?y.slice(0,-1).join(', ')+', and '+y[y.length-1]:y.join(' and '))+' removal.')}}
+ {if(ctN)cn.push('PT advised to contact radiology to schedule CT scan'+(ctN>1?'s':'')+'.');if([1,2].includes(+(pt.meds||{}).ivabx))cn.push('PT instructed to avoid smoking during recovery.');const y=[];if(band)y.push('bandage');if(suture)y.push('suture');if(cast)y.push('plaster cast');if(y.length){const t=cast?'a few days':suture?'a couple days':'a few hours';cn.push('PT advised to return in '+t+' for '+(y.length>2?y.slice(0,-1).join(', ')+', and '+y[y.length-1]:y.join(' and '))+' removal.')}}
  return{tx,sp:it.join(', '),cn:cn.join(' ')};
 }
+let WHY=null;
+const WHYID={pulse:'Pulse',bps:'Blood pressure',bpd:'Blood pressure',hb:'Haemoglobin',bv:'Blood volume',bt:'Blood type',ts:'Test strip',don:'Donated blood',am:'Arrival method',ho:'Destination',gdt:'Game date & time',calset:'Game date & time'};
+function whyOf(t){const x=t.closest&&t.closest('[data-st],[data-m],[data-mc],[data-mo],[data-sy],[data-k],[data-c],[id]');if(!x)return null;const d=x.dataset;
+ if(d.st)return WHYID[d.st]||null;
+ if(d.m||d.mc||d.mo){const it=MI[d.m||d.mc||d.mo];return it?it.label+(d.mo?' type':''):null}
+ if(d.sy){const a=SY.find(q=>q[0]===d.sy);return a?a[1]:null}
+ if(d.k||d.c){const p=PM[selPart],nm=p?' ('+p.n+')':'';return(d.k?INJLBL[d.k]:d.c==='bandageRem'?'Replace bandage':POUL[d.c]+' poultice')+nm}
+ return WHYID[x.id]||null}
+['input','change','click'].forEach(ev=>document.addEventListener(ev,e=>{const w=whyOf(e.target);if(w){WHY=w;setTimeout(()=>{WHY=null},0)}},true));
+function showPend(){const pt=cur(),FL={tx:'tE',sp:'sE',cn:'cE'};Object.keys(FL).forEach(f=>{const l=(pt.pend&&pt.pend[f])||[];$('pn_'+f).textContent=pt[FL[f]]&&l.length?'Not updated because the text was edited. New changes from: '+jn(l)+'. Use Regenerate (Tools) to apply them.':''})}
 function refreshOut(force){
  const pt=cur();autoSym(pt);{let tk=false;const o=String(pt.v.bv)!=='5000',h=String(pt.v.hb)!=='15';if(pt.bvm===undefined)pt.bvm=o;else{if(o&&!pt.bvm)tk=true;pt.bvm=o}if(pt.hbm===undefined)pt.hbm=h;else{if(h&&!pt.hbm)tk=true;pt.hbm=h}if(tk){pt.ts=true;$('ts').checked=true}}const g=gen(pt);
  if(force){pt.tE=false;pt.sE=false;pt.cE=false}
- if(!pt.tE)pt.tx=g.tx;
- if(!pt.sE)pt.sp=g.sp;
- if(!pt.cE)pt.cn=g.cn;
+ {const FL={tx:'tE',sp:'sE',cn:'cE'},lg=pt.lg||g,why=WHY||'Other change';pt.pend=pt.pend||{};pt.eb=pt.eb||{};
+  Object.keys(FL).forEach(f=>{if(!pt[FL[f]]){pt[f]=g[f];pt.pend[f]=[]}else if(pt[f]===g[f]||pt.eb[f]===g[f])pt.pend[f]=[];else if(g[f]!==lg[f]){const l=pt.pend[f]=pt.pend[f]||[];if(!l.includes(why))l.push(why)}});
+  pt.lg={tx:g.tx,sp:g.sp,cn:g.cn};WHY=null}
  $('cn').value=pt.cn||'';
  document.getElementById('tx').value=pt.tx;
  document.getElementById('sp').value=pt.sp;
- save();
+ showPend();save();
 }
 const COL={bruising:'#9c6fd6',abrasion:'#e6c35c',laceration:'#d32f2f',fracture:'#8fa3c0',burn:'#f07f1d',bullet:'#ff4fa3',glass:'#4fc3c3',infection:'#8bc34a',bandageRem:'#f0e6c8',sutureRem:'#5c6bc0',castRem:'#b08968'};
 const PRI=['bullet','glass','laceration','fracture','burn','infection','abrasion','bruising','sutureRem','castRem','bandageRem'];
@@ -358,7 +368,7 @@ function drawTop(){
 }
 function renderAll(){drawTop();drawMeds();selPart=null;drawBody();drawPanel();
  const pt=cur();document.getElementById('tx').value=pt.tx;document.getElementById('sp').value=pt.sp;$('cn').value=pt.cn||'';
- if(!pt.tx&&!pt.sp)refreshOut();}
+ if(!pt.tx&&!pt.sp)refreshOut();showPend();}
 $('sel').onchange=()=>{S.cur=$('sel').value;save();renderAll()};
 $('new').onclick=()=>{const p=newPatient();S.pts.push(p);S.cur=p.id;save();renderAll();resetUI()};
 $('del').onclick=()=>{
@@ -374,8 +384,8 @@ $('reset').onclick=()=>{
 $('regen').onclick=()=>{refreshOut(true)};
 [['name','name'],['dt','dt'],['gdt','gdt']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur()[a[1]]=e.target.value;save();if(a[0]==='gdt')refreshOut();if(a[0]==='name'){const se=$('sel');const o=se.options[se.selectedIndex];if(o)o.textContent=e.target.value||'Unnamed patient'}}));
 [['pulse','pulse'],['hb','hb'],['bv','bv']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur().v[a[1]]=e.target.value;save();refreshOut()}));
-$('tx').addEventListener('input',e=>{const p=cur();p.tx=e.target.value;p.tE=true;save()});
-$('cn').addEventListener('input',e=>{const p=cur();p.cn=e.target.value;p.cE=true;save()});
+$('tx').addEventListener('input',e=>{const p=cur();if(!p.tE)(p.eb=p.eb||{}).tx=p.lg?p.lg.tx:null;p.tx=e.target.value;p.tE=true;showPend();save()});
+$('cn').addEventListener('input',e=>{const p=cur();if(!p.cE)(p.eb=p.eb||{}).cn=p.lg?p.lg.cn:null;p.cn=e.target.value;p.cE=true;showPend();save()});
 $('symbody').addEventListener('change',e=>{const k=e.target.dataset.sy;if(!k)return;symSet(cur(),k,e.target.checked);refreshOut()});
 $('ts').onchange=e=>{cur().ts=e.target.checked;refreshOut()};
 $('don').onchange=e=>{cur().don=e.target.checked;refreshOut()};
@@ -389,7 +399,7 @@ document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=
  const n=Math.max(0,Math.round((v+(+b.dataset.d)*STEP[k])*10)/10);
  inp.value=n;if(k==='bps'||k==='bpd')setBP();else{cur().v[k]=String(n);refreshOut()}
 }));
-$('sp').addEventListener('input',e=>{const p=cur();p.sp=e.target.value;p.sE=true;save()});
+$('sp').addEventListener('input',e=>{const p=cur();if(!p.sE)(p.eb=p.eb||{}).sp=p.lg?p.lg.sp:null;p.sp=e.target.value;p.sE=true;showPend();save()});
 async function copyText(t,label){
  let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
@@ -400,7 +410,7 @@ async function copyText(t,label){
 $('cptx').onclick=()=>copyText($('tx').value,'Treatment');
 $('cpcn').onclick=()=>copyText($('cn').value,'Clinical notes');
 $('cpsp').onclick=()=>copyText($('sp').value,'Medicine used');
-initCal();initMeds();renderAll();
+initCal();initMeds();renderAll();try{save()}catch(e){}
 $('bkx').onclick=()=>{if(!localStorage.getItem(KEY)){$('msg').textContent='Nothing to export yet.';return}const d=JSON.stringify({app:'pzems',data:localStorage.getItem(KEY),cal:localStorage.getItem('pzems_cal')});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/json'}));a.download='pz-ems-backup.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('msg').textContent='Backup exported.';setTimeout(()=>$('msg').textContent='',2500)};
 $('bkf').onchange=e=>{const inp=e.target,f=inp.files&&inp.files[0],M=t=>{$('msg').textContent=t};if(!f){M('No file selected.');return}M('Reading '+f.name+'...');const r=new FileReader();r.onerror=()=>{M('Could not read the file.');inp.value=''};r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(x){M('Not a valid backup file (not JSON).');inp.value='';return}if(!o||o.app!=='pzems'||typeof o.data!=='string'){M('Backup file has no patient data.');inp.value='';return}try{JSON.parse(o.data)}catch(x){M('Backup data is damaged.');inp.value='';return}inp.value='';if(!confirm('Replace all current patient records with this backup?')){M('Import cancelled.');return}try{localStorage.setItem(KEY,o.data);if(o.cal)localStorage.setItem('pzems_cal',o.cal)}catch(x){M('Could not save the backup.');return}location.reload()};r.readAsText(f)};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
