@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.1
+- The "Not updated because the text was edited..." message is removed.
+- A text field you have edited by hand (Treatment, Medicine used or Clinical notes) now gets an orange border when something has changed that needs a regeneration to appear in it.
+- The change itself is highlighted orange too. A checkbox turns orange (and its label text gets an orange highlight), and number fields, steppers and dropdowns get an orange outline. Injury and poultice changes also outline the body part on the diagram, and highlight the option in the part panel while that part is selected.
+- The borders and highlights stay until you press Regenerate (Tools), or until the changes are undone so the text matches again.
+- Pending-change data saved by 1.9.0 is converted on load.
+- MANIFEST.md updated to match.
+
 ## 1.9.0
 - The smoking-avoidance note now only appears for the first and second IV antibiotic doses. It is gone on the third dose (sepsis cured).
 - Blood donation: the donation now has its own line in the treatment text (the arrival sentence and "PT's blood taken, no issues."). Any symptoms and other treatment go on a separate line after it, so it is clear they are not related. Symptoms on that line read "PT unconscious, bleeding, and in pain." Without a donation the text is unchanged.
