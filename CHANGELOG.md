@@ -2,11 +2,17 @@
 
 Older entries (1.7.0 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.3
+- Symptoms the app ticks for you now untick again when nothing is causing them any more. Bleeding unticks when the last laceration or abrasion (including fractures, glass and bullets) is removed, limping when the last thigh or shin fracture is removed, in pain when painkillers go back to 0, and unconscious when adrenaline goes back to 0. If another injury still causes the symptom, it stays ticked.
+- Your own choice always wins. A symptom you ticked or unticked by hand is never changed by the app when its cause is removed. After a manual untick, it stays unticked until its cause has been removed and added again.
+- Symptoms ticked by earlier versions are not removed automatically, only the ones ticked from this version on.
+- MANIFEST-behavior.md updated to match.
+
 ## 1.9.2
 - No change to how the app looks or works. The app is now split into smaller files (index.html, style.css and six scripts: core, data, gen, highlights, ui and main) so a future update only has to send the files that changed.
 - Your saved patients and backups are untouched.
 - The service worker (sw.js) now caches the new files, so the app still works offline.
-- MANIFEST.md is updated in a following commit.
+- MANIFEST.md describes the new layout, and the how-it-behaves sections moved to MANIFEST-behavior.md.
 
 ## 1.9.1
 - The "Not updated because the text was edited..." message is removed.
