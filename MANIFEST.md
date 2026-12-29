@@ -28,7 +28,7 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 
 All data is stored in the browser's `localStorage`:
 
-- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox (missing means off). `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox (missing means off). `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` (such as the removed `vit`) are simply ignored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
 - `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see section 4).
 
 `tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
@@ -99,8 +99,8 @@ After the date line and vitals line, the sentences are built in this order by `g
 4b. Standalone poultices (ticked without their injury), one sentence per kind in this order: `Comfrey poultice applied to left thigh.`, `Plantain poultices applied to head and neck.`, `Wild garlic poultice applied to neck.` Body parts are listed with `names()`.
 5. Bruising.
 6. Fluids and blood: `Fluid resuscitation performed with saline solution, blood transfused with O-.`
-7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered for sepsis.` (second dose likewise), `Third dose of IV antibiotics administered, sepsis cured.`, and `Stomach pump performed with orogastric tube.`
-8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.` This covers painkillers, antibiotics, beta blockers and every non-emergency medicine.
+7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered for sepsis.` (second dose likewise), `Third dose of IV antibiotics administered, sepsis cured.`, `Stomach pump performed with orogastric tube.`, and `Provided lemongrass to treat food poisoning.` (the same sentence for any lemongrass dose count).
+8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.` This covers painkillers, antibiotics, beta blockers and every non-emergency medicine except lemongrass.
 9. Mobility aids (wheelchair, crutches).
 10. Blood donation, last, when Donated blood is ticked: `PT's O+ blood taken, no issues.` With no blood type set it reads `PT's blood taken, no issues.`
 
@@ -124,11 +124,11 @@ A collapsible card, closed by default. Inside it, each type is its own collapsib
 - **Emergency medicine**: adrenaline shot, painkillers, antibiotics, beta blockers.
 - **Blood & fluids**: blood bag, saline solution, IV antibiotics, orogastric tube.
 - **Mobility aids**: wheelchair, crutches.
-- **Non-emergency medicine**: sleeping pills, antidepressants, vitamins, antacid tablets, antiparasitic tablets, cold and flu tablets, diarrhea medication, fiber supplement, heartburn medication, laxative, probiotic supplement, stomach cramp medication, lemongrass.
+- **Non-emergency medicine**: sleeping pills, antidepressants, antacid tablets, antiparasitic tablets, cold and flu tablets, diarrhea medication, fiber supplement, heartburn medication, laxative, probiotic supplement, stomach cramp medication, lemongrass.
 
 `drawMeds()` remembers which subcategories were open or closed and restores that after a redraw (for example when the blood type changes or another patient is selected). Adrenaline shot and the dose medicines use up/down steppers; the rest use checkboxes. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
 
-IV antibiotics is a stepper with its own labels (`lbl`) and a maximum (`max`): None, First dose, Second dose, Third dose (stored as 0 to 3 in `meds.ivabx`). Steppers use `max` when it is set and 20 otherwise. The treatment sentence is `First dose of IV antibiotics administered for sepsis.` (second likewise) and `Third dose of IV antibiotics administered, sepsis cured.` Only one dose is given at a time, so the supply line is always `1x Dose IV Antibiotics`, whichever dose is selected. The orogastric tube is a checkbox (`meds.ogt`) with the sentence `Stomach pump performed with orogastric tube.` and supply line `1x Orogastric Tube`.
+IV antibiotics is a stepper with its own labels (`lbl`) and a maximum (`max`): None, First dose, Second dose, Third dose (stored as 0 to 3 in `meds.ivabx`). Steppers use `max` when it is set and 20 otherwise. The treatment sentence is `First dose of IV antibiotics administered for sepsis.` (second likewise) and `Third dose of IV antibiotics administered, sepsis cured.` Only one dose is given at a time, so the supply line is always `1x Dose IV Antibiotics`, whichever dose is selected. The orogastric tube is a checkbox (`meds.ogt`) with the sentence `Stomach pump performed with orogastric tube.` and supply line `1x Orogastric Tube`. Lemongrass is a normal stepper (`meds.lemon`) but, like adrenaline, is flagged `sep:1` so it gets its own sentence; its supply line is `1x Dose Lemongrass` or `2x Doses Lemongrass`.
 
 ### Clinical notes
 
@@ -167,7 +167,7 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, each IV antibiotic dose, blood donation with and without a blood type, lists of two and of three or more) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lemongrass, each IV antibiotic dose, blood donation with and without a blood type, lists of two and of three or more) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing

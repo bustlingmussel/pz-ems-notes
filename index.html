@@ -72,7 +72,7 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div>
 </details>
 <div class="hint" id="msg"></div>
-<div id="ver">v1.6.0</div>
+<div id="ver">v1.6.1</div>
 <script>
 const $=id=>document.getElementById(id);
 document.querySelectorAll('details').forEach(d=>d.dataset.def=d.open?'1':'0');
@@ -143,7 +143,6 @@ const MEDS=[
  {title:'Non-emergency medicine',collapsed:true,items:[
   dose('sleep','Sleeping Pills','sleeping pills'),
   dose('antidep','Antidepressants','antidepressants'),
-  dose('vit','Vitamins','vitamins'),
   dose('antac','Antacid Tablets','antacid tablets'),
   dose('antip','Antiparasitic Tablets','antiparasitic tablets'),
   dose('cold','Cold and Flu Tablets','cold and flu tablets'),
@@ -153,7 +152,7 @@ const MEDS=[
   dose('laxa','Laxative','laxative'),
   dose('probi','Probiotic Supplement','probiotic supplement'),
   dose('cramp','Stomach Cramp Medication','stomach cramp medication'),
-  dose('lemon','Lemongrass','lemongrass')]}
+  {id:'lemon',label:'Lemongrass',type:'dose',sep:1,txt:()=>'provided lemongrass to treat food poisoning',sup:n=>n+'x Dose'+(n>1?'s':'')+' Lemongrass'}]}
 ];
 MEDS.forEach(g=>g.items.forEach(it=>{if(it.id==='saline'){it.jg='fl';it.jp=0}if(it.id==='blood'){it.jg='fl';it.jp=1}}));
 const MI={};MEDS.forEach(g=>g.items.forEach(it=>MI[it.id]=it));

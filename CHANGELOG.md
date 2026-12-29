@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1
+- Vitamins is removed from Non-emergency medicine. A patient saved with vitamins selected no longer shows them in the text.
+- Lemongrass now has its own sentence, "Provided lemongrass to treat food poisoning.", instead of joining the "Administered one dose of ..." sentence. The supply line is unchanged ("1x Dose Lemongrass", "2x Doses Lemongrass").
+- MANIFEST.md updated to match.
+
 ## 1.6.0
 - The Donated blood checkbox now sits right beside the blood type dropdown, and the "Compatible: ..." line moved to its own line underneath.
 - When Donated blood is ticked, the arrival sentence becomes "PT presented to RGH requesting blood donation." (whatever the arrival method; checked symptoms still follow the comma) and the closing line reads "PT's O+ blood taken, no issues." With no blood type set it reads "PT's blood taken, no issues."
