@@ -24,8 +24,9 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
   - `highlights.js`: the edited-text highlight system (`WHY`, `whyOf()`, `paintChg()`, `showPend()`) and `refreshOut()`.
   - `ui.js`: the drawing code (`drawSym()`, `autoSym()`, `drawMeds()`, `showBT()`, `drawBody()`, `drawPanel()`, `drawTop()`, `renderAll()`).
   - `main.js`: `initCal()` and `initMeds()`, all event wiring, `copyText()`, Export and Import backup, service worker registration, and the startup calls.
+- `viewer.js`: not in the `index.html` script list. `main.js` loads it the first time the version footer is tapped (the `#ver` click handler). It opens a full-screen overlay with three tabs (Changelog, Manifest, Behavior) that fetch `CHANGELOG.md`, `MANIFEST.md` and `MANIFEST-behavior.md` on demand and show them with light formatting. It is self-contained: it injects its own styles and defines `window.openViewer`.
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: installable-app data and icons.
-- `sw.js`: service worker. Network first, falls back to its cache, so changed files are picked up when the device is online. Every file the app needs offline must be in its `F` list. When a file is added, renamed or removed, update `F`.
+- `sw.js`: service worker. Network first, falls back to its cache, so changed files are picked up when the device is online. Every file the app needs offline must be in its `F` list, including `viewer.js` and the three `.md` files the viewer shows. When a file is added, renamed or removed, update `F`.
 - `CHANGELOG.md`: the newest entries. `CHANGELOG-archive.md`: older entries (1.7.0 and earlier).
 - `MANIFEST.md` (this file) and `MANIFEST-behavior.md`.
 - `README.txt`: first-time install steps.
@@ -37,7 +38,8 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 - Keep the startup order intact. `core.js` must define `CAL` and `estGame()` before `newPatient()` is used, and `let S=load()` stays after them, because creating a new patient calls `estGame()`. Moving it earlier breaks the whole app on a fresh browser.
 - `main.js` runs last and calls `initCal()`, `initMeds()` and `renderAll()`. Anything that needs the page to be drawn belongs there or after it.
 - New medicines, symptoms, injuries and body parts go in `data.js`. Wording changes go in `gen.js`. New drawing code goes in `ui.js`. New listeners go in `main.js`.
-- Each script tag in `index.html` carries `?v=<app version>`. When a file changes, bump the version in all the tags (and the stylesheet tag), so a changed file is never served from a stale browser cache. The service worker ignores the query string when it falls back to its cache.
+- Each script tag in `index.html` carries `?v=<app version>`. When a file changes, bump the version in all the tags (and the stylesheet tag), so a changed file is never served from a stale browser cache. The `viewer.js` tag is created in `main.js`, so its `?v=` is bumped there. The service worker ignores the query string when it falls back to its cache.
+- The viewer only understands the simple Markdown these notes use: `#` to `###` headings, `-` bullets (an indented bullet is shown slightly inset), `**bold**`, `` `code` ``, and plain paragraphs. Numbered lines show as plain paragraphs, and tables, links and nested numbering are not supported. Keep the three notes files within that.
 
 ## 4. Instructions for future changes
 

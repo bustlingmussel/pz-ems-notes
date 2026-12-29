@@ -2,6 +2,13 @@
 
 Older entries (1.7.0 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.4
+- Tap the version number at the bottom of the page to open a viewer with three tabs: Changelog, Manifest and Behavior (the project notes). Each tab loads its file only when you open it, and Close returns you to the app.
+- Headings, bullet points, bold text and code are formatted. Tables are not supported, so the viewer only handles the simple formatting these files use.
+- The viewer is a separate file (viewer.js) that is only downloaded the first time you tap the version number. The service worker also caches it and the three notes files, so it works offline.
+- Nothing else in the app changes.
+- MANIFEST.md updated to match.
+
 ## 1.9.3
 - Symptoms the app ticks for you now untick again when nothing is causing them any more. Bleeding unticks when the last laceration or abrasion (including fractures, glass and bullets) is removed, limping when the last thigh or shin fracture is removed, in pain when painkillers go back to 0, and unconscious when adrenaline goes back to 0. If another injury still causes the symptom, it stays ticked.
 - Your own choice always wins. A symptom you ticked or unticked by hand is never changed by the app when its cause is removed. After a manual untick, it stays unticked until its cause has been removed and added again.
