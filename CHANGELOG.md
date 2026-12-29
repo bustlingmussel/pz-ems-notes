@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0
+- The Donated blood checkbox now sits right beside the blood type dropdown, and the "Compatible: ..." line moved to its own line underneath.
+- When Donated blood is ticked, the arrival sentence becomes "PT presented to RGH requesting blood donation." (whatever the arrival method; checked symptoms still follow the comma) and the closing line reads "PT's O+ blood taken, no issues." With no blood type set it reads "PT's blood taken, no issues."
+- A blood donation adds "1x Empty Blood Bag" to Medicine used.
+- IV antibiotics wording: the first and second doses read "First dose of IV antibiotics administered for sepsis." and the third reads "Third dose of IV antibiotics administered, sepsis cured."
+- Any IV antibiotic dose now shows "1x Dose IV Antibiotics" in Medicine used, because only one dose is given at a time.
+- MANIFEST.md updated to match.
+
 ## 1.5.0
 - Non-emergency medicine is now closed by default inside the Medicine card (the other Medicine subcategories stay open).
 - Creating a new patient (+ New) now applies every default: the vitals, arrival (Ambulance, RGH), symptoms and medicines start blank, and every section goes back to its default open or closed state (Patient Info closed, its subcategories open, Treatment open, Medicine closed with Non-emergency closed, MDT open, Tools closed, recalibration panel hidden). Reset on an existing patient does the same.

@@ -59,7 +59,7 @@ Naming note: the card called Treatment is the diagram and injury options. The Tr
 Four collapsible subcategories, in this order, all open by default:
 
 - **Patient name & date**: patient name, date & time, game date & time.
-- **Vitals**: pulse, haemoglobin, blood pressure, blood volume, blood type, and a Donated blood checkbox under the blood type.
+- **Vitals**: pulse, haemoglobin, blood pressure, blood volume, blood type. The Donated blood checkbox sits right beside the blood type dropdown, and the "Compatible: ..." line runs underneath on its own line.
 - **Symptoms**: unconscious, breathing heavily, coughing, bleeding, in pain, limping, nauseous, running fever, off color. The order is deliberate (airway/breathing/circulation first, then complaints) and is the order they appear in the treatment sentence. The list is the `SY` array.
 - **Arrival**: arrival method dropdown (Ambulance default, Walk in, Follow up) and destination dropdown (Riverside General Hospital default = `RGH`, Fallas Clinic = `FC`).
 
@@ -85,13 +85,13 @@ Symptoms are plain checkboxes the user can always change. `autoSym()` runs at th
 - Poultices count separately and supplement bandages. Each ticked poultice counts once, including standalone ones (a part with standalone plantain under both Laceration and Burn counts two).
 - One plaster cast per eligible fracture.
 - Removals do not count as wounds or use supplies.
-- Blood donation does not add a supply line.
+- A blood donation adds `1x Empty Blood Bag`, after the other supplies.
 
 ### Treatment text
 
 After the date line and vitals line, the sentences are built in this order by `gen()`:
 
-0. Arrival sentence: `PT <transported by ambulance | presented> to <RGH | FC> <and admitted to ER | requesting treatment | for follow-up>, <symptoms>.` Ambulance gives `transported by ambulance` and `and admitted to ER`; Walk in gives `presented` and `requesting treatment`; Follow up gives `presented` and `for follow-up`. Checked symptoms are written as a list with an Oxford comma: `PT transported by ambulance to RGH and admitted to ER, unconscious, bleeding, and in pain.` With no symptoms the comma and list are omitted. The sentence is always present.
+0. Arrival sentence: `PT <transported by ambulance | presented> to <RGH | FC> <and admitted to ER | requesting treatment | for follow-up>, <symptoms>.` Ambulance gives `transported by ambulance` and `and admitted to ER`; Walk in gives `presented` and `requesting treatment`; Follow up gives `presented` and `for follow-up`. Checked symptoms are written as a list with an Oxford comma: `PT transported by ambulance to RGH and admitted to ER, unconscious, bleeding, and in pain.` With no symptoms the comma and list are omitted. The sentence is always present. When Donated blood is ticked it becomes `PT presented to RGH requesting blood donation.` whatever the arrival method (symptoms still follow the comma).
 1. Removals and bandage replacements.
 2. Infection groups, merged across injury types.
 3. Glass, bullet, laceration and burn treatment, then abrasions. Abrasions that sit on a cast-eligible fracture are not listed here, because the fracture sentence covers their bandage.
@@ -99,10 +99,10 @@ After the date line and vitals line, the sentences are built in this order by `g
 4b. Standalone poultices (ticked without their injury), one sentence per kind in this order: `Comfrey poultice applied to left thigh.`, `Plantain poultices applied to head and neck.`, `Wild garlic poultice applied to neck.` Body parts are listed with `names()`.
 5. Bruising.
 6. Fluids and blood: `Fluid resuscitation performed with saline solution, blood transfused with O-.`
-7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered.` (also second and third), and `Stomach pump performed with orogastric tube.`
+7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered for sepsis.` (second dose likewise), `Third dose of IV antibiotics administered, sepsis cured.`, and `Stomach pump performed with orogastric tube.`
 8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.` This covers painkillers, antibiotics, beta blockers and every non-emergency medicine.
 9. Mobility aids (wheelchair, crutches).
-10. Blood donation, last, when Donated blood is ticked: `PT donated blood, blood type O-.` With no blood type set it reads `PT donated blood.`
+10. Blood donation, last, when Donated blood is ticked: `PT's O+ blood taken, no issues.` With no blood type set it reads `PT's blood taken, no issues.`
 
 Wording that is intentionally fixed:
 
@@ -128,7 +128,7 @@ A collapsible card, closed by default. Inside it, each type is its own collapsib
 
 `drawMeds()` remembers which subcategories were open or closed and restores that after a redraw (for example when the blood type changes or another patient is selected). Adrenaline shot and the dose medicines use up/down steppers; the rest use checkboxes. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
 
-IV antibiotics is a stepper with its own labels (`lbl`) and a maximum (`max`): None, First dose, Second dose, Third dose (stored as 0 to 3 in `meds.ivabx`). Steppers use `max` when it is set and 20 otherwise. The treatment sentence is `First dose of IV antibiotics administered.` (second, third likewise) and the supply line is `1x IV Antibiotics (first dose)`. The orogastric tube is a checkbox (`meds.ogt`) with the sentence `Stomach pump performed with orogastric tube.` and supply line `1x Orogastric Tube`.
+IV antibiotics is a stepper with its own labels (`lbl`) and a maximum (`max`): None, First dose, Second dose, Third dose (stored as 0 to 3 in `meds.ivabx`). Steppers use `max` when it is set and 20 otherwise. The treatment sentence is `First dose of IV antibiotics administered for sepsis.` (second likewise) and `Third dose of IV antibiotics administered, sepsis cured.` Only one dose is given at a time, so the supply line is always `1x Dose IV Antibiotics`, whichever dose is selected. The orogastric tube is a checkbox (`meds.ogt`) with the sentence `Stomach pump performed with orogastric tube.` and supply line `1x Orogastric Tube`.
 
 ### Clinical notes
 
@@ -167,7 +167,7 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, blood donation with and without a blood type, lists of two and of three or more) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, each IV antibiotic dose, blood donation with and without a blood type, lists of two and of three or more) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing
