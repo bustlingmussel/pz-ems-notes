@@ -1,7 +1,7 @@
 function drawSym(){const pt=cur();$('symbody').innerHTML=SY.map(a=>`<div><label class="chk"><input type="checkbox" data-sy="${a[0]}" ${symGet(pt,a[0])?'checked':''}>${a[1]}</label></div>`).join('');paintChg()}
 function autoSym(pt){const m=pt.meds||{};let lac=false,leg=false,ch=false;PARTS.forEach(p=>{const e=eff(pt.parts[p.id]);if(e.laceration||e.abrasion)lac=true;if(e.fracture&&(p.base==='thigh'||p.base==='shin'))leg=true});
  const T={unc:(+m.adren||0)>0,pain:(+m.pain||0)>0,bleed:lac,limp:leg},first=!pt.at;pt.at=pt.at||{};
- Object.keys(T).forEach(k=>{if(!first&&T[k]&&!pt.at[k]){symSet(pt,k,true);ch=true}pt.at[k]=T[k]});if(ch)drawSym()}
+ Object.keys(T).forEach(k=>{if(!first&&T[k]&&!pt.at[k]){symSet(pt,k,true);(pt.au=pt.au||{})[k]=true;ch=true}else if(!first&&!T[k]&&pt.at[k]&&pt.au&&pt.au[k]){if(symGet(pt,k)){symSet(pt,k,false);ch=true}pt.au[k]=false}pt.at[k]=T[k]});if(ch)drawSym()}
 function drawMeds(){
  const pt=cur(),m=pt.meds=pt.meds||{};if(m.adren===true)m.adren=1;
  const cell=it=>it.type==='dose'

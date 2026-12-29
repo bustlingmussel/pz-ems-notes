@@ -29,7 +29,7 @@ $('regen').onclick=()=>{refreshOut(true)};
 [['pulse','pulse'],['hb','hb'],['bv','bv']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur().v[a[1]]=e.target.value;save();refreshOut()}));
 $('tx').addEventListener('input',e=>{const p=cur();if(!p.tE)(p.eb=p.eb||{}).tx=p.lg?p.lg.tx:null;p.tx=e.target.value;p.tE=true;showPend();save()});
 $('cn').addEventListener('input',e=>{const p=cur();if(!p.cE)(p.eb=p.eb||{}).cn=p.lg?p.lg.cn:null;p.cn=e.target.value;p.cE=true;showPend();save()});
-$('symbody').addEventListener('change',e=>{const k=e.target.dataset.sy;if(!k)return;symSet(cur(),k,e.target.checked);refreshOut()});
+$('symbody').addEventListener('change',e=>{const k=e.target.dataset.sy;if(!k)return;symSet(cur(),k,e.target.checked);if(cur().au)cur().au[k]=false;refreshOut()});
 $('ts').onchange=e=>{cur().ts=e.target.checked;refreshOut()};
 $('don').onchange=e=>{cur().don=e.target.checked;refreshOut()};
 $('am').onchange=e=>{cur().am=e.target.value;refreshOut()};
