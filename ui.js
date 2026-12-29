@@ -81,7 +81,7 @@ function drawPanel(){
 function afterChange(){refreshOut();drawBody();drawPanel()}
 function drawTop(){
  const s=$('sel');
- s.innerHTML=S.pts.map(p=>`<option value="${p.id}" ${p.id===S.cur?'selected':''}>${(p.name||'Unnamed patient').replace(/</g,'&lt;')}</option>`).join('');
+ s.innerHTML=S.pts.filter(p=>!p.ar).sort(byNew).map(p=>`<option value="${p.id}" ${p.id===S.cur?'selected':''}>${plabel(p).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</option>`).join('');arcN();
  const pt=cur();
  $('bt').value=pt.bt||'';$('don').checked=!!pt.don;$('ts').checked=!!pt.ts;showBT();drawSym();$('am').value=pt.am||'amb';$('ho').value=pt.ho||'RGH';$('name').value=pt.name;$('dt').value=pt.dt;$('gdt').value=pt.gdt;
  $('pulse').value=pt.v.pulse;{const q=(pt.v.bp||'').split('/');$('bps').value=(q[0]||'').trim()==='-'?'':(q[0]||'').trim();$('bpd').value=(q[1]||'').trim()==='-'?'':(q[1]||'').trim()}$('hb').value=pt.v.hb;$('bv').value=pt.v.bv;
