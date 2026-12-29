@@ -8,7 +8,7 @@ This file describes the data the app stores, what each part of the page does, an
 
 All data is stored in the browser's `localStorage`:
 
-- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, ts, bvm, hbm, heavy, off, sy{}, am, ho, at{}, au{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE, pend{}, eb{}, lg`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox and `ts` the Test strip checkbox (missing means off). `bvm` and `hbm` remember whether the blood volume and the haemoglobin were away from their defaults (5000 and 15) the last time the text was refreshed (see Test strip). `at` remembers which symptom triggers were active last time, and `au` remembers which symptoms the app ticked on its own (see Symptoms and auto-checks). `pend`, `eb` and `lg` drive the edited-text highlights (see Edited text highlights). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` are ignored. `load()` (in `core.js`) also deletes the remaining vitamins entries (`meds.vit` and `meds.vit_o`) from every saved patient, drops any `pend` entry that is not a key in the current format (see Edited text highlights), and the app saves once at startup so the cleanup is stored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, ts, bvm, hbm, heavy, off, sy{}, am, ho, ar, at{}, au{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE, pend{}, eb{}, lg`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox and `ts` the Test strip checkbox (missing means off). `ar` is true for an archived patient (missing means not archived; see Patient list and archive). `bvm` and `hbm` remember whether the blood volume and the haemoglobin were away from their defaults (5000 and 15) the last time the text was refreshed (see Test strip). `at` remembers which symptom triggers were active last time, and `au` remembers which symptoms the app ticked on its own (see Symptoms and auto-checks). `pend`, `eb` and `lg` drive the edited-text highlights (see Edited text highlights). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` are ignored. `load()` (in `core.js`) also deletes the remaining vitamins entries (`meds.vit` and `meds.vit_o`) from every saved patient, drops any `pend` entry that is not a key in the current format (see Edited text highlights), makes sure the current patient is not archived (see Patient list and archive), and the app saves once at startup so the cleanup is stored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
 - `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see Game clock below).
 
 `tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
@@ -17,22 +17,30 @@ Export backup and Import backup write and read a JSON file `{app:'pzems', data, 
 
 ### Defaults
 
-A new patient (`newPatient()`) starts with the default vitals (pulse 62, BP 124/82, Hb 15, V 5000), arrival Ambulance to RGH, no symptoms, no blood donation, no test strip, no injuries and no medicines. Pressing + New (and Reset on an existing patient) also calls `resetUI()`, which puts every collapsible section back to its default open or closed state and hides the recalibration panel. Each `<details>` element records its default in `data-def` (captured when the page loads; the Medicine subcategories get theirs when they are drawn, with Non-emergency medicine defaulting to closed). Any new collapsible section is covered automatically, as long as its default is the `open` attribute in the HTML or the `collapsed` flag in `MEDS`. Switching between existing patients does not reset the sections.
+A new patient (`newPatient()`) starts with the default vitals (pulse 62, BP 124/82, Hb 15, V 5000), arrival Ambulance to RGH, no symptoms, no blood donation, no test strip, not archived, no injuries and no medicines. Pressing + New (and Reset on an existing patient) also calls `resetUI()`, which puts every collapsible section back to its default open or closed state and hides the recalibration panel. Each `<details>` element records its default in `data-def` (captured when the page loads; the Medicine subcategories get theirs when they are drawn, with Non-emergency medicine defaulting to closed). Any new collapsible section is covered automatically, as long as its default is the `open` attribute in the HTML or the `collapsed` flag in `MEDS`. Switching between existing patients does not reset the sections.
 
 ### Page layout
 
 Top to bottom, each block is a collapsible card (`<details class="card">`) except the patient picker and the status line:
 
-1. Patient picker (dropdown, + New, Delete).
+1. Patient picker (dropdown of the non-archived patients, + New, Delete).
 2. **Patient Info** (closed by default), with four subcategories that are all open by default (see below).
 3. **Treatment** (open by default): the body diagram and the selected part's injury options panel.
 4. **Medicine** (closed by default), with subcategories that are open by default except Non-emergency medicine, which is closed (see Medicine panel).
 5. **MDT** (open by default): the Treatment text field, the Medicine used field and the Clinical notes field together, each with its own Copy button.
-6. **Tools** (closed by default): Regenerate, Reset, Recalibrate, Export backup, Import backup and the recalibration panel.
+6. **Tools** (closed by default): Regenerate, Reset, Archive, Archived (n), Recalibrate, Export backup, Import backup and the recalibration panel.
 7. The status message line (`#msg`), kept outside the Tools card so copy and backup messages stay visible when Tools is closed.
-8. The version footer.
+8. The version footer, which opens the notes viewer when tapped.
 
 Naming note: the card called Treatment is the diagram and injury options. The Treatment text field (the generated text) lives inside MDT. "MDT" means the generated Treatment text, Medicine used and Clinical notes together.
+
+### Patient list and archive
+
+- The dropdown lists the patients that are not archived, newest first by their Date & time field (`dt`; ties by id), using `byNew`. Each entry is `plabel()`: the name (or `Unnamed patient`), then ` - ` and the short date as month and day, such as `Name - Dec 29`. There is no time and no year. Editing the name or the date changes the open entry's label at once. The order is redone the next time `drawTop()` runs, for example after switching patients.
+- Archived patients keep `ar:true` and stay in the saved data and in Export backup. They only leave the dropdown.
+- **Archive** (Tools) archives the open patient, opens the newest non-archived patient, and creates a blank patient if there is none left. It needs no confirmation because Restore undoes it.
+- **Archived (n)** (Tools, `n` is the number of archived patients, kept by `arcN()`) loads `patients.js` on its first tap and shows the archived patients, newest first. **Restore** unarchives a patient and opens it. **Delete** asks for confirmation and removes it permanently.
+- The open patient (`S.cur`) is never archived. `load()` enforces this at startup: it adds a blank patient if every saved patient is archived, and if the saved current patient is archived or missing it picks the newest non-archived one. Delete in the main row follows the same rule when it picks the next patient.
 
 ### Patient Info panel
 

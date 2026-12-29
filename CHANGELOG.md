@@ -1,6 +1,21 @@
 # Changelog
 
-Older entries (1.7.0 and earlier) are in CHANGELOG-archive.md.
+Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
+
+## 1.9.6
+- The Archive and Archived buttons moved from under the patient dropdown into the Tools section (after Reset).
+- Nothing else changes.
+- MANIFEST-behavior.md updated to match.
+
+## 1.9.5
+- The patient dropdown now lists the newest patient first, using each patient's Date & time field.
+- Each entry shows a short date after the name, for example "Name - Dec 29" (no time and no year). A patient with no name shows "Unnamed patient - Dec 29".
+- New Archive button: it moves the open patient out of the dropdown and opens the next newest one. If no active patient is left, a blank one is created.
+- New Archived (n) button: it opens a list of archived patients (newest first) with Restore and Delete for each. Restore puts the patient back in the dropdown and opens it. Delete asks first and is permanent.
+- Archived patients are still part of your saved data and Export backup. They only leave the dropdown.
+- The archive list is a separate file (patients.js) that is only downloaded the first time you tap Archived. The service worker caches it for offline use.
+- Saved data with an archived patient open, or with every patient archived, is fixed when the app starts.
+- MANIFEST.md and MANIFEST-behavior.md updated to match.
 
 ## 1.9.4
 - Tap the version number at the bottom of the page to open a viewer with three tabs: Changelog, Manifest and Behavior (the project notes). Each tab loads its file only when you open it, and Close returns you to the app.
@@ -20,25 +35,3 @@ Older entries (1.7.0 and earlier) are in CHANGELOG-archive.md.
 - Your saved patients and backups are untouched.
 - The service worker (sw.js) now caches the new files, so the app still works offline.
 - MANIFEST.md describes the new layout, and the how-it-behaves sections moved to MANIFEST-behavior.md.
-
-## 1.9.1
-- The "Not updated because the text was edited..." message is removed.
-- A text field you have edited by hand (Treatment, Medicine used or Clinical notes) now gets an orange border when something has changed that needs a regeneration to appear in it.
-- The change itself is highlighted orange too. A checkbox turns orange (and its label text gets an orange highlight), and number fields, steppers and dropdowns get an orange outline. Injury and poultice changes also outline the body part on the diagram, and highlight the option in the part panel while that part is selected.
-- The borders and highlights stay until you press Regenerate (Tools), or until the changes are undone so the text matches again.
-- Pending-change data saved by 1.9.0 is converted on load.
-- MANIFEST.md updated to match.
-
-## 1.9.0
-- The smoking-avoidance note now only appears for the first and second IV antibiotic doses. It is gone on the third dose (sepsis cured).
-- Blood donation: the donation now has its own line in the treatment text (the arrival sentence and "PT's blood taken, no issues."). Any symptoms and other treatment go on a separate line after it, so it is clear they are not related. Symptoms on that line read "PT unconscious, bleeding, and in pain." Without a donation the text is unchanged.
-- The blood bag dropdown now defaults to the patient's own blood type when it is a compatible choice. A type picked by hand is kept.
-- MDT: when the Treatment text, Medicine used or Clinical notes has been edited by hand and a later change would alter what the app generates, a note now appears above that field listing what the changes came from (for example "New changes from: Blood volume and Painkillers"). Regenerate (Tools) applies them and clears the note. The note also clears if the generated text ends up matching your text again.
-- Leftover vitamins data (the old "vit" entries) is removed from saved patients each time the app loads.
-- MANIFEST.md updated to match.
-
-## 1.8.0
-- Vitals layout: Haemoglobin now sits directly under Pulse on the left, and the two blood pressure numbers are stacked on the right (systolic on top with the "Blood pressure" label, diastolic below). The "/" is gone; a thin line sits where a label would be above the lower number. The compatible blood types line now sits on the right, under the Blood type dropdown. Test strip and Donated blood swapped places (Test strip on the left).
-- Changing Haemoglobin away from the default 15 now ticks Test strip, the same way changing blood volume does. Each value tracks its own change, so the tick can happen once for each. You can still tick and untick by hand.
-- The treatment text vitals line is now "P: 62, BP: 124/82" by default. "Hb: 15, V: 5000" is only added when Test strip is ticked.
-- MANIFEST.md updated to match.

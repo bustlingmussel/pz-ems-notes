@@ -1,6 +1,28 @@
 # Changelog archive
 
-Entries for 1.7.0 and earlier. Newer entries are in CHANGELOG.md.
+Entries for 1.9.1 and earlier. Newer entries are in CHANGELOG.md.
+
+## 1.9.1
+- The "Not updated because the text was edited..." message is removed.
+- A text field you have edited by hand (Treatment, Medicine used or Clinical notes) now gets an orange border when something has changed that needs a regeneration to appear in it.
+- The change itself is highlighted orange too. A checkbox turns orange (and its label text gets an orange highlight), and number fields, steppers and dropdowns get an orange outline. Injury and poultice changes also outline the body part on the diagram, and highlight the option in the part panel while that part is selected.
+- The borders and highlights stay until you press Regenerate (Tools), or until the changes are undone so the text matches again.
+- Pending-change data saved by 1.9.0 is converted on load.
+- MANIFEST.md updated to match.
+
+## 1.9.0
+- The smoking-avoidance note now only appears for the first and second IV antibiotic doses. It is gone on the third dose (sepsis cured).
+- Blood donation: the donation now has its own line in the treatment text (the arrival sentence and "PT's blood taken, no issues."). Any symptoms and other treatment go on a separate line after it, so it is clear they are not related. Symptoms on that line read "PT unconscious, bleeding, and in pain." Without a donation the text is unchanged.
+- The blood bag dropdown now defaults to the patient's own blood type when it is a compatible choice. A type picked by hand is kept.
+- MDT: when the Treatment text, Medicine used or Clinical notes has been edited by hand and a later change would alter what the app generates, a note now appears above that field listing what the changes came from (for example "New changes from: Blood volume and Painkillers"). Regenerate (Tools) applies them and clears the note. The note also clears if the generated text ends up matching your text again.
+- Leftover vitamins data (the old "vit" entries) is removed from saved patients each time the app loads.
+- MANIFEST.md updated to match.
+
+## 1.8.0
+- Vitals layout: Haemoglobin now sits directly under Pulse on the left, and the two blood pressure numbers are stacked on the right (systolic on top with the "Blood pressure" label, diastolic below). The "/" is gone; a thin line sits where a label would be above the lower number. The compatible blood types line now sits on the right, under the Blood type dropdown. Test strip and Donated blood swapped places (Test strip on the left).
+- Changing Haemoglobin away from the default 15 now ticks Test strip, the same way changing blood volume does. Each value tracks its own change, so the tick can happen once for each. You can still tick and untick by hand.
+- The treatment text vitals line is now "P: 62, BP: 124/82" by default. "Hb: 15, V: 5000" is only added when Test strip is ticked.
+- MANIFEST.md updated to match.
 
 ## 1.7.0
 - A blood donation now also adds "1x Sterile Syringe" to Medicine used (before "1x Empty Blood Bag").
