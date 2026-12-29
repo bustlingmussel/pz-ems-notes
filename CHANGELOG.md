@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+- Vitals layout: Haemoglobin now sits directly under Pulse on the left, and the two blood pressure numbers are stacked on the right (systolic on top with the "Blood pressure" label, diastolic below). The "/" is gone; a thin line sits where a label would be above the lower number. The compatible blood types line now sits on the right, under the Blood type dropdown. Test strip and Donated blood swapped places (Test strip on the left).
+- Changing Haemoglobin away from the default 15 now ticks Test strip, the same way changing blood volume does. Each value tracks its own change, so the tick can happen once for each. You can still tick and untick by hand.
+- The treatment text vitals line is now "P: 62, BP: 124/82" by default. "Hb: 15, V: 5000" is only added when Test strip is ticked.
+- MANIFEST.md updated to match.
+
 ## 1.7.0
 - A blood donation now also adds "1x Sterile Syringe" to Medicine used (before "1x Empty Blood Bag").
 - New Test strip checkbox in Vitals, unchecked by default. When ticked it adds "1x Haemoglobin Test Strip" to Medicine used.

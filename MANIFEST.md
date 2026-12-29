@@ -28,7 +28,7 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 
 All data is stored in the browser's `localStorage`:
 
-- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, ts, bvm, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox and `ts` the Test strip checkbox (missing means off). `bvm` remembers whether the blood volume was away from the default 5000 the last time the text was refreshed (see Test strip). `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` (such as the removed `vit`) are simply ignored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, ts, bvm, hbm, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox and `ts` the Test strip checkbox (missing means off). `bvm` and `hbm` remember whether the blood volume and the haemoglobin were away from their defaults (5000 and 15) the last time the text was refreshed (see Test strip). `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` (such as the removed `vit`) are simply ignored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
 - `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see section 4).
 
 `tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
@@ -59,7 +59,7 @@ Naming note: the card called Treatment is the diagram and injury options. The Tr
 Four collapsible subcategories, in this order, all open by default:
 
 - **Patient name & date**: patient name, date & time, game date & time.
-- **Vitals**: a two-column grid of label-over-control cells like the rest of the page: pulse and haemoglobin; blood pressure; blood volume and blood type (a full-width dropdown); the "Compatible: ..." hint on its own row (hidden when no blood type is set); then the Donated blood and Test strip checkboxes side by side, styled like the Symptoms checkboxes.
+- **Vitals**: a two-column grid of label-over-control cells, left column then right column, row by row: Pulse and Blood pressure (systolic, with the "Blood pressure" label); Haemoglobin and the diastolic number (its label slot holds a thin line instead of text, `.bpl`, so the two numbers read as one stacked blood pressure and the row height is unchanged); Blood volume and Blood type (a full-width dropdown with the "Compatible: ..." hint directly under it, hidden when no blood type is set); then the Test strip and Donated blood checkboxes side by side, styled like the Symptoms checkboxes.
 - **Symptoms**: unconscious, breathing heavily, coughing, bleeding, in pain, limping, nauseous, running fever, off color. The order is deliberate (airway/breathing/circulation first, then complaints) and is the order they appear in the treatment sentence. The list is the `SY` array.
 - **Arrival**: arrival method dropdown (Ambulance default, Walk in, Follow up) and destination dropdown (Riverside General Hospital default = `RGH`, Fallas Clinic = `FC`).
 
@@ -69,7 +69,9 @@ Symptoms are plain checkboxes the user can always change. `autoSym()` runs at th
 
 ### Test strip
 
-The Test strip checkbox follows the same pattern. `refreshOut()` compares the blood volume with the default 5000 and ticks Test strip once when it moves away from 5000. The user can still tick and untick it freely; after an untick it stays unticked until the blood volume has gone back to 5000 and been changed again. `bvm` stores the last seen state. A patient with no `bvm` yet (saved before this feature) only has it recorded, so nothing is ticked retroactively.
+The Test strip checkbox follows the same pattern. `refreshOut()` compares the blood volume with its default 5000 and the haemoglobin with its default 15, and ticks Test strip once when either moves away from its default. The two values are tracked separately (`bvm`, `hbm`). The user can still tick and untick it freely; after an untick it stays unticked until that value has gone back to its default and been changed again. A patient with no `bvm` or `hbm` yet (saved before this feature) only has it recorded, so nothing is ticked retroactively.
+
+The Test strip also controls what the vitals line of the treatment text shows (see Treatment text).
 
 ### Body diagram and injuries
 
@@ -94,6 +96,8 @@ The Test strip checkbox follows the same pattern. `refreshOut()` compares the bl
 
 ### Treatment text
 
+The vitals line is `P: 62, BP: 124/82` by default. When Test strip is ticked it becomes `P: 62, BP: 124/82, Hb: 15, V: 5000`, so haemoglobin and blood volume only appear when a test strip was used.
+
 After the date line and vitals line, the sentences are built in this order by `gen()`:
 
 0. Arrival sentence: `PT <transported by ambulance | presented> to <RGH | FC> <and admitted to ER | requesting treatment | for follow-up>, <symptoms>.` Ambulance gives `transported by ambulance` and `and admitted to ER`; Walk in gives `presented` and `requesting treatment`; Follow up gives `presented` and `for follow-up`. Checked symptoms are written as a list with an Oxford comma: `PT transported by ambulance to RGH and admitted to ER, unconscious, bleeding, and in pain.` With no symptoms the comma and list are omitted. The sentence is always present. When Donated blood is ticked it becomes `PT presented to RGH requesting blood donation.` whatever the arrival method (symptoms still follow the comma).
@@ -107,7 +111,7 @@ After the date line and vitals line, the sentences are built in this order by `g
 7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered for sepsis.` (second dose likewise), `Third dose of IV antibiotics administered, sepsis cured.`, `Stomach pump performed with orogastric tube.`, and `Provided lemongrass to treat food poisoning.` (the same sentence for any lemongrass dose count).
 8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.` This covers painkillers, antibiotics, beta blockers and every non-emergency medicine except lemongrass.
 9. Mobility aids (wheelchair, crutches).
-10. Blood donation, last, when Donated blood is ticked: `PT's O+ blood taken, no issues.` With no blood type set it reads `PT's blood taken, no issues.` The Test strip has no treatment sentence; it only adds its supply line.
+10. Blood donation, last, when Donated blood is ticked: `PT's O+ blood taken, no issues.` With no blood type set it reads `PT's blood taken, no issues.` The Test strip has no treatment sentence; it only adds its supply line and the Hb and V values in the vitals line.
 
 Wording that is intentionally fixed:
 
@@ -115,7 +119,7 @@ Wording that is intentionally fixed:
 - Infected wound with no poultice: `infection treated with sterilized bandage`.
 - Infection with wild garlic: `infection treated with wild garlic poultice`.
 - No comma between an injury phrase and its action unless the existing code already adds one. Example: `Laceration on left forearm stitched, infection treated with sterilized bandage.`
-- Vitals line: `P: 62, BP: 124/82, Hb: 15, V: 5000` (commas between items).
+- Vitals line: `P: 62, BP: 124/82` (commas between items), with `, Hb: 15, V: 5000` appended only when Test strip is ticked.
 - Game date line: `July 29th 1997, 3:00 PM`. Any game year above 1997 is written as `1997.X`, where X is the years past 1997 (1998 -> `1997.1`, 1999 -> `1997.2`). Only the treatment line does this; the game date field and the clock keep the real year.
 - Bone names: hand fracture = wrist, foot fracture = ankle, singular for one side (`Left wrist fractured`). When left and right are both selected they merge as `both ...` using the plural in `BASES[...].bp`: wrists, ankles, femurs, humeri, forearm bones, lower leg bones. When every item in a list is a pair, `both` is said once (`Both femurs, lower leg bones, and ankles`). Non-paired bones keep the side prefix (`Right wrist and left femur`). Other body-part wording (`both hands`, `both thighs`) comes from `names()`.
 - In the three text fields the patient is always `PT`, never `patient`. (Interface labels such as "Patient name" keep the full word.)
@@ -172,7 +176,7 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lemongrass, each IV antibiotic dose, blood donation with and without a blood type, test strip, lists of two and of three or more) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lemongrass, each IV antibiotic dose, blood donation with and without a blood type, test strip on and off, lists of two and of three or more) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing
