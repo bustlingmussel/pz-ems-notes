@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0
+- The smoking-avoidance note now only appears for the first and second IV antibiotic doses. It is gone on the third dose (sepsis cured).
+- Blood donation: the donation now has its own line in the treatment text (the arrival sentence and "PT's blood taken, no issues."). Any symptoms and other treatment go on a separate line after it, so it is clear they are not related. Symptoms on that line read "PT unconscious, bleeding, and in pain." Without a donation the text is unchanged.
+- The blood bag dropdown now defaults to the patient's own blood type when it is a compatible choice. A type picked by hand is kept.
+- MDT: when the Treatment text, Medicine used or Clinical notes has been edited by hand and a later change would alter what the app generates, a note now appears above that field listing what the changes came from (for example "New changes from: Blood volume and Painkillers"). Regenerate (Tools) applies them and clears the note. The note also clears if the generated text ends up matching your text again.
+- Leftover vitamins data (the old "vit" entries) is removed from saved patients each time the app loads.
+- MANIFEST.md updated to match.
+
 ## 1.8.0
 - Vitals layout: Haemoglobin now sits directly under Pulse on the left, and the two blood pressure numbers are stacked on the right (systolic on top with the "Blood pressure" label, diastolic below). The "/" is gone; a thin line sits where a label would be above the lower number. The compatible blood types line now sits on the right, under the Blood type dropdown. Test strip and Donated blood swapped places (Test strip on the left).
 - Changing Haemoglobin away from the default 15 now ticks Test strip, the same way changing blood volume does. Each value tracks its own change, so the tick can happen once for each. You can still tick and untick by hand.
