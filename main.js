@@ -17,18 +17,21 @@ $('new').onclick=()=>{const p=newPatient();S.pts.push(p);S.cur=p.id;save();rende
 let deletedPatient=null;
 function deletePatient(p){
  if(!S.pts.includes(p)||!confirm('Delete '+plabel(p)+'? You can undo the most recent deletion from Tools until the app reloads.'))return false;
- deletedPatient=p;
+ let replacement=null;
  S.pts=S.pts.filter(q=>q!==p);
- if(!S.pts.some(q=>!q.ar))S.pts.push(newPatient());
+ if(!S.pts.some(q=>!q.ar)){replacement=newPatient();S.pts.push(replacement)}
  if(S.cur===p.id)S.cur=S.pts.filter(q=>!q.ar).sort(byNew)[0].id;
  save();$('undoDel').disabled=false;renderAll();
+ deletedPatient={patient:p,replacement,snapshot:replacement&&JSON.stringify(replacement)};
  $('msg').textContent='Patient deleted. Undo delete is in Tools.';
  return true;
 }
 $('del').onclick=()=>deletePatient(cur());
 $('undoDel').onclick=()=>{
  if(!deletedPatient)return;
- const p=deletedPatient;deletedPatient=null;S.pts.push(p);
+ const {patient:p,replacement,snapshot}=deletedPatient;deletedPatient=null;
+ if(replacement&&JSON.stringify(replacement)===snapshot)S.pts=S.pts.filter(q=>q!==replacement);
+ S.pts.push(p);
  if(!p.ar)S.cur=p.id;
  save();$('undoDel').disabled=true;renderAll();
  $('msg').textContent='Restored '+plabel(p)+(p.ar?' to the archive.':'.');

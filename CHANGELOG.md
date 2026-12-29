@@ -2,6 +2,10 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.8
+- Offline loading uses exact asset versions. Missing scripts no longer receive the app page as a fallback.
+- Undo delete removes the blank patient created when the last active patient was deleted, unless that blank record was changed.
+
 ## 1.9.7
 - The archive has a search bar for names and dates. Records are grouped by month and year, newest first. Tap a group to expand or collapse it. Searching opens matching groups automatically.
 - Tools > Undo delete brings back the most recently deleted patient, whether deleted from the active list or the archive. It restores the record to its original list and is available until the app reloads or another patient is deleted.
