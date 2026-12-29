@@ -28,7 +28,7 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 
 All data is stored in the browser's `localStorage`:
 
-- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, ts, bvm, hbm, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox and `ts` the Test strip checkbox (missing means off). `bvm` and `hbm` remember whether the blood volume and the haemoglobin were away from their defaults (5000 and 15) the last time the text was refreshed (see Test strip). `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` (such as the removed `vit`) are simply ignored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, ts, bvm, hbm, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE, pend{}, eb{}, lg`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox and `ts` the Test strip checkbox (missing means off). `bvm` and `hbm` remember whether the blood volume and the haemoglobin were away from their defaults (5000 and 15) the last time the text was refreshed (see Test strip). `at` remembers which symptom triggers were active last time (see Symptoms). `pend`, `eb` and `lg` drive the edited-text notes (see Edited text notes). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` are ignored. `load()` also deletes the leftover vitamins entries (`meds.vit` and `meds.vit_o`) from every saved patient, and the app saves once at startup so the cleanup is stored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
 - `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see section 4).
 
 `tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
@@ -47,12 +47,12 @@ Top to bottom, each block is a collapsible card (`<details class="card">`) excep
 2. **Patient Info** (closed by default), with four subcategories that are all open by default (see below).
 3. **Treatment** (open by default): the body diagram and the selected part's injury options panel.
 4. **Medicine** (closed by default), with subcategories that are open by default except Non-emergency medicine, which is closed (see Medicine panel).
-5. **MDT** (open by default): the Treatment text field, the Medicine used field and the Clinical notes field together, each with its own Copy button.
+5. **MDT** (open by default): the Treatment text field, the Medicine used field and the Clinical notes field together, each with its own Copy button and its own edited-text note line above the box (empty most of the time).
 6. **Tools** (closed by default): Regenerate, Reset, Recalibrate, Export backup, Import backup and the recalibration panel.
 7. The status message line (`#msg`), kept outside the Tools card so copy and backup messages stay visible when Tools is closed.
 8. The version footer.
 
-Naming note: the card called Treatment is the diagram and injury options. The Treatment text field (the generated text) lives inside MDT.
+Naming note: the card called Treatment is the diagram and injury options. The Treatment text field (the generated text) lives inside MDT. "MDT" means the generated Treatment text, Medicine used and Clinical notes together.
 
 ### Patient Info panel
 
@@ -72,6 +72,14 @@ Symptoms are plain checkboxes the user can always change. `autoSym()` runs at th
 The Test strip checkbox follows the same pattern. `refreshOut()` compares the blood volume with its default 5000 and the haemoglobin with its default 15, and ticks Test strip once when either moves away from its default. The two values are tracked separately (`bvm`, `hbm`). The user can still tick and untick it freely; after an untick it stays unticked until that value has gone back to its default and been changed again. A patient with no `bvm` or `hbm` yet (saved before this feature) only has it recorded, so nothing is ticked retroactively.
 
 The Test strip also controls what the vitals line of the treatment text shows (see Treatment text).
+
+### Edited text notes
+
+When the user edits Treatment, Medicine used or Clinical notes by hand, that field stops following the generated text (`tE`, `sE`, `cE`). To stop this being silent, `refreshOut()` compares each edited field's newly generated text with the previously generated text (`lg`, saved per patient). If a change would alter it, the cause is added to that field's pending list (`pend.tx`, `pend.sp`, `pend.cn`) and a note appears above the field: `Not updated because the text was edited. New changes from: Blood volume and Painkillers. Use Regenerate (Tools) to apply them.`
+
+The cause label comes from a capture-phase listener on `document` (`whyOf()` and the `WHY` variable) that names the control the user just touched: the vitals field, blood type, Test strip, Donated blood, arrival dropdowns, game date, a symptom, a medicine (`MI[...].label`, with ` type` for its dropdown), or an injury or poultice with the selected body part, for example `Laceration (left thigh)`. If no control can be named the label is `Other change`. `WHY` is cleared after each refresh and on a zero-delay timer, so a stale label cannot leak into a later automatic refresh.
+
+A pending list is cleared when the field is not edited (Regenerate clears the edited flags), when the generated text equals the user's text, or when it equals the generated text the user's edit started from (`eb`, recorded at the first keystroke). `showPend()` draws the notes and runs after every refresh, after typing in a text field, and when switching patients. New saved fields for this feature default to empty, so older patients and backups work without migration.
 
 ### Body diagram and injuries
 
@@ -100,7 +108,7 @@ The vitals line is `P: 62, BP: 124/82` by default. When Test strip is ticked it 
 
 After the date line and vitals line, the sentences are built in this order by `gen()`:
 
-0. Arrival sentence: `PT <transported by ambulance | presented> to <RGH | FC> <and admitted to ER | requesting treatment | for follow-up>, <symptoms>.` Ambulance gives `transported by ambulance` and `and admitted to ER`; Walk in gives `presented` and `requesting treatment`; Follow up gives `presented` and `for follow-up`. Checked symptoms are written as a list with an Oxford comma: `PT transported by ambulance to RGH and admitted to ER, unconscious, bleeding, and in pain.` With no symptoms the comma and list are omitted. The sentence is always present. When Donated blood is ticked it becomes `PT presented to RGH requesting blood donation.` whatever the arrival method (symptoms still follow the comma).
+0. Arrival sentence: `PT <transported by ambulance | presented> to <RGH | FC> <and admitted to ER | requesting treatment | for follow-up>, <symptoms>.` Ambulance gives `transported by ambulance` and `and admitted to ER`; Walk in gives `presented` and `requesting treatment`; Follow up gives `presented` and `for follow-up`. Checked symptoms are written as a list with an Oxford comma: `PT transported by ambulance to RGH and admitted to ER, unconscious, bleeding, and in pain.` With no symptoms the comma and list are omitted. The sentence is always present. When Donated blood is ticked the sentence becomes `PT presented to RGH requesting blood donation.` whatever the arrival method, with no symptoms attached; the symptoms move to their own sentence (see the donation line below).
 1. Removals and bandage replacements.
 2. Infection groups, merged across injury types.
 3. Glass, bullet, laceration and burn treatment, then abrasions. Abrasions that sit on a cast-eligible fracture are not listed here, because the fracture sentence covers their bandage.
@@ -111,7 +119,8 @@ After the date line and vitals line, the sentences are built in this order by `g
 7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered for sepsis.` (second dose likewise), `Third dose of IV antibiotics administered, sepsis cured.`, `Stomach pump performed with orogastric tube.`, and `Provided lemongrass to treat food poisoning.` (the same sentence for any lemongrass dose count).
 8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.` This covers painkillers, antibiotics, beta blockers and every non-emergency medicine except lemongrass.
 9. Mobility aids (wheelchair, crutches).
-10. Blood donation, last, when Donated blood is ticked: `PT's O+ blood taken, no issues.` With no blood type set it reads `PT's blood taken, no issues.` The Test strip has no treatment sentence; it only adds its supply line and the Hb and V values in the vitals line.
+
+Donation line: when Donated blood is ticked, the treatment body is split into two lines. The first line is the donation: `PT presented to RGH requesting blood donation. PT's O+ blood taken, no issues.` (with no blood type set, `PT's blood taken, no issues.`). If there are any symptoms or any other treatment sentences, they go on a second line after it so it is clear they are not related to the donation. That line starts with the symptoms as `PT unconscious, bleeding, and in pain.` (the symptom list goes through `jn()`), followed by steps 1 to 9 above. With no symptoms and no other treatment there is no second line. The Test strip has no treatment sentence; it only adds its supply line and the Hb and V values in the vitals line.
 
 Wording that is intentionally fixed:
 
@@ -135,7 +144,7 @@ A collapsible card, closed by default. Inside it, each type is its own collapsib
 - **Mobility aids**: wheelchair, crutches.
 - **Non-emergency medicine**: sleeping pills, antidepressants, antacid tablets, antiparasitic tablets, cold and flu tablets, diarrhea medication, fiber supplement, heartburn medication, laxative, probiotic supplement, stomach cramp medication, lemongrass.
 
-`drawMeds()` remembers which subcategories were open or closed and restores that after a redraw (for example when the blood type changes or another patient is selected). Adrenaline shot and the dose medicines use up/down steppers; the rest use checkboxes. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
+`drawMeds()` remembers which subcategories were open or closed and restores that after a redraw (for example when the blood type changes or another patient is selected). Adrenaline shot and the dose medicines use up/down steppers; the rest use checkboxes. The blood bag dropdown lists only red-cell-compatible types for the patient's blood type (`BT_OK`). `-` means no type set, which shows all eight. `optSel()` picks the shown type: a type the user chose by hand (`meds.blood_o`) if it is still in the list, otherwise the patient's own blood type, otherwise the first type in the list. Adrenaline is stored as a count in `meds.adren`; older records stored `true`, which is read as 1.
 
 IV antibiotics is a stepper with its own labels (`lbl`) and a maximum (`max`): None, First dose, Second dose, Third dose (stored as 0 to 3 in `meds.ivabx`). Steppers use `max` when it is set and 20 otherwise. The treatment sentence is `First dose of IV antibiotics administered for sepsis.` (second likewise) and `Third dose of IV antibiotics administered, sepsis cured.` Only one dose is given at a time, so the supply line is always `1x Dose IV Antibiotics`, whichever dose is selected. The orogastric tube is a checkbox (`meds.ogt`) with the sentence `Stomach pump performed with orogastric tube.` and supply line `1x Orogastric Tube`. Lemongrass is a normal stepper (`meds.lemon`) but, like adrenaline, is flagged `sep:1` so it gets its own sentence; its supply line is `1x Dose Lemongrass` or `2x Doses Lemongrass`.
 
@@ -144,7 +153,7 @@ IV antibiotics is a stepper with its own labels (`lbl`) and a maximum (`max`): N
 Built in this order (symptoms are no longer written here; they go in the arrival sentence):
 
 - If any fracture is on a part that cannot take a cast: `PT advised to contact radiology to schedule CT scan.` (`CT scans` when more than one such part).
-- If any IV antibiotic dose is selected (the app treats IV antibiotics as meaning sepsis is present; there is no separate sepsis switch): `PT instructed to avoid smoking during recovery.`
+- If the IV antibiotic dose is the first or second (the app treats IV antibiotics as meaning sepsis is present; there is no separate sepsis switch): `PT instructed to avoid smoking during recovery.` The third dose (sepsis cured) does not add it.
 - The return note: `PT advised to return in a few days for bandage, suture, and plaster cast removal.` It names every removal present (bandage, suture, plaster cast), using an Oxford comma for three and `and` for two. The time is the longest present: bandage = `a few hours`, suture = `a couple days`, plaster cast = `a few days`.
 
 ## 4. Game clock
@@ -170,18 +179,19 @@ The in-game date comes from a real-time estimate, not from the game.
 - Lists of three or more items in any generated text use an Oxford comma (see the wording rules in section 3).
 - Keep the startup order intact. `let S=load();` must run after `CAL` and `estGame()` are defined, because creating a new patient calls `estGame()`. Moving it earlier breaks the whole app on a fresh browser.
 - New saved fields must have safe defaults, because older saved patients and old backups will not have them. A new field should also be set explicitly in `newPatient()`.
-- Do not rename `pzems_v1` or `pzems_cal` without a migration.
+- Do not rename `pzems_v1` or `pzems_cal` without a migration. When a saved id is retired (like vitamins), remove its leftovers in `load()`.
 - Report status in the page's `#msg` line instead of relying only on `alert()`. Keep `#msg` outside any collapsible card so messages stay visible.
+- Any new control that changes the generated text should be nameable by `whyOf()` (a `data-` attribute it already reads, or an entry in `WHYID`), so the edited-text note can say what the change came from.
 
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lemongrass, each IV antibiotic dose, blood donation with and without a blood type, test strip on and off, lists of two and of three or more) and read the output.
+2. Run it with a small DOM stub in Node (the stub needs `document.addEventListener`), once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lemongrass, each IV antibiotic dose, blood donation with and without a blood type and with and without symptoms or other treatment, test strip on and off, lists of two and of three or more) and read the output. For the edited-text notes, set `WHY`, change a value, call `refreshOut()` and check `pend`.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing
 
-- Push changes to `main` with one commit containing `index.html` and `CHANGELOG.md` (plus `MANIFEST.md` when the docs change). GitHub Pages redeploys in a minute or two. Ask the user to close and reopen the app twice so the service worker loads the new copy, and check the footer version.
+- Push changes to `main` with `index.html` and `CHANGELOG.md` (plus `MANIFEST.md` when the docs change). One commit is preferred, but a push with all three files is too large to send in one call, so push them as separate commits. GitHub Pages redeploys in a minute or two. Ask the user to close and reopen the app twice so the service worker loads the new copy, and check the footer version.
 - The GitHub connector adds one trailing newline to pushed files. To verify a push, compare the file's git blob SHA with `sha1("blob <bytes>\0" + content + "\n")`.
 - Every push needs the user's approval first. The confirmation must list every file in the push, with the same arguments as the real call.
 
