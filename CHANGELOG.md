@@ -2,6 +2,9 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.9
+- Tools now has four labeled groups: Patient records, Notes and reset, Game clock, and Backups. The groups are not collapsible; the buttons work as before.
+
 ## 1.9.8
 - Offline loading uses exact asset versions. Missing scripts no longer receive the app page as a fallback.
 - Undo delete removes the blank patient created when the last active patient was deleted, unless that blank record was changed.

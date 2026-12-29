@@ -6,7 +6,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>PZ EMS Notes</title>
-<link rel="stylesheet" href="style.css?v=1.9.8">
+<link rel="stylesheet" href="style.css?v=1.9.9">
 </head><body>
 <h1>PZ EMS Notes</h1>
 <div class="row">
@@ -32,24 +32,42 @@
 <div class="lh" style="margin-top:6px"><label class="f">Clinical notes</label><button class="sm" id="cpcn">Copy</button></div><textarea id="cn" style="min-height:60px"></textarea>
 </details>
 <details class="card"><summary>Tools</summary>
-<div class="row" style="margin-top:8px">
-<button id="regen">Regenerate</button>
-<button class="d" id="reset">Reset</button>
+<section class="tool-group" aria-labelledby="tools-patients">
+<h2 id="tools-patients">Patient records</h2>
+<div class="row">
 <button id="arch">Archive</button>
 <button id="arcv">Archived (0)</button>
 <button id="undoDel" disabled>Undo delete</button>
+</div>
+</section>
+<section class="tool-group" aria-labelledby="tools-notes">
+<h2 id="tools-notes">Notes and reset</h2>
+<div class="row">
+<button id="regen">Regenerate</button>
+<button class="d" id="reset">Reset</button>
+</div>
+</section>
+<section class="tool-group" aria-labelledby="tools-clock">
+<h2 id="tools-clock">Game clock</h2>
+<div class="row">
 <button id="recal">Recalibrate</button>
+</div>
+<div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div>
+</section>
+<section class="tool-group" aria-labelledby="tools-backups">
+<h2 id="tools-backups">Backups</h2>
+<div class="row">
 <button id="bkx">Export backup</button>
 <label class="bt" id="bki">Import backup<input type="file" id="bkf" style="display:none"></label>
 </div>
-<div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div>
+</section>
 </details>
 <div class="hint" id="msg"></div>
-<div id="ver">v1.9.8</div>
-<script src="core.js?v=1.9.8"></script>
-<script src="data.js?v=1.9.8"></script>
-<script src="gen.js?v=1.9.8"></script>
-<script src="highlights.js?v=1.9.8"></script>
-<script src="ui.js?v=1.9.8"></script>
-<script src="main.js?v=1.9.8"></script>
+<div id="ver">v1.9.9</div>
+<script src="core.js?v=1.9.9"></script>
+<script src="data.js?v=1.9.9"></script>
+<script src="gen.js?v=1.9.9"></script>
+<script src="highlights.js?v=1.9.9"></script>
+<script src="ui.js?v=1.9.9"></script>
+<script src="main.js?v=1.9.9"></script>
 </body></html>
