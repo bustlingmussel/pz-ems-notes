@@ -14,18 +14,31 @@ function initMeds(){
 }
 $('sel').onchange=()=>{S.cur=$('sel').value;save();renderAll()};
 $('new').onclick=()=>{const p=newPatient();S.pts.push(p);S.cur=p.id;save();renderAll();resetUI()};
-$('del').onclick=()=>{
- if(!confirm('Delete this patient record permanently?'))return;
- S.pts=S.pts.filter(p=>p.id!==S.cur);
- if(!S.pts.some(p=>!p.ar))S.pts.push(newPatient());
- S.cur=S.pts.filter(p=>!p.ar).sort(byNew)[0].id;save();renderAll();
+let deletedPatient=null;
+function deletePatient(p){
+ if(!S.pts.includes(p)||!confirm('Delete '+plabel(p)+'? You can undo the most recent deletion from Tools until the app reloads.'))return false;
+ deletedPatient=p;
+ S.pts=S.pts.filter(q=>q!==p);
+ if(!S.pts.some(q=>!q.ar))S.pts.push(newPatient());
+ if(S.cur===p.id)S.cur=S.pts.filter(q=>!q.ar).sort(byNew)[0].id;
+ save();$('undoDel').disabled=false;renderAll();
+ $('msg').textContent='Patient deleted. Undo delete is in Tools.';
+ return true;
+}
+$('del').onclick=()=>deletePatient(cur());
+$('undoDel').onclick=()=>{
+ if(!deletedPatient)return;
+ const p=deletedPatient;deletedPatient=null;S.pts.push(p);
+ if(!p.ar)S.cur=p.id;
+ save();$('undoDel').disabled=true;renderAll();
+ $('msg').textContent='Restored '+plabel(p)+(p.ar?' to the archive.':'.');
 };
 $('reset').onclick=()=>{
  if(!confirm('Reset this patient? All injuries, text and vitals will be cleared.'))return;
  const p=cur(),n=newPatient();n.id=p.id;S.pts[S.pts.indexOf(p)]=n;save();renderAll();resetUI();
 };
 $('arch').onclick=()=>{const p=cur(),l=plabel(p);p.ar=true;if(!S.pts.some(q=>!q.ar))S.pts.push(newPatient());S.cur=S.pts.filter(q=>!q.ar).sort(byNew)[0].id;save();renderAll();$('msg').textContent='Archived '+l+'.';setTimeout(()=>$('msg').textContent='',2500)};
-$('arcv').onclick=()=>{if(window.openArchive)return openArchive();const s=document.createElement('script');s.src='patients.js?v=1.9.5';s.onload=()=>openArchive();s.onerror=()=>{$('msg').textContent='Could not load the archive. Try again when online.'};document.head.appendChild(s)};
+$('arcv').onclick=()=>{if(window.openArchive)return openArchive();const s=document.createElement('script');s.src='patients.js?v=1.9.7';s.onload=()=>openArchive();s.onerror=()=>{$('msg').textContent='Could not load the archive. Try again when online.'};document.head.appendChild(s)};
 $('regen').onclick=()=>{refreshOut(true)};
 [['name','name'],['dt','dt'],['gdt','gdt']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur()[a[1]]=e.target.value;save();if(a[0]==='gdt')refreshOut();if(a[0]==='name'||a[0]==='dt'){const se=$('sel');const o=se.options[se.selectedIndex];if(o)o.textContent=plabel(cur())}}));
 [['pulse','pulse'],['hb','hb'],['bv','bv']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur().v[a[1]]=e.target.value;save();refreshOut()}));

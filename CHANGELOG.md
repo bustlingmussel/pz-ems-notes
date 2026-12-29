@@ -2,6 +2,10 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.7
+- The archive has a search bar for names and dates. Records are grouped by month and year, newest first. Tap a group to expand or collapse it. Searching opens matching groups automatically.
+- Tools > Undo delete brings back the most recently deleted patient, whether deleted from the active list or the archive. It restores the record to its original list and is available until the app reloads or another patient is deleted.
+
 ## 1.9.6
 - The Archive and Archived buttons moved from under the patient dropdown into the Tools section (after Reset).
 - Nothing else changes.
