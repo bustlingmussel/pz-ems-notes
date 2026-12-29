@@ -37,6 +37,7 @@ input[type=datetime-local]{font-size:13px;padding:8px 4px;min-width:0}summary{cu
 label.bt{background:#1e1e1e;color:#e0e0e0;border:1px solid #3a3a3a;border-radius:6px;padding:9px;cursor:pointer;display:inline-block}
 details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.sub>summary{font-size:14px}details.sub>.grid{margin-top:8px;margin-bottom:2px}
 #ver{text-align:center;color:#666;font-size:11px;margin:18px 0 6px}
+#btc:empty{display:none}
 </style></head><body>
 <h1>PZ EMS Notes</h1>
 <div class="row">
@@ -49,7 +50,7 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <div><label class="f">Date &amp; time</label><input id="dt" type="datetime-local"></div>
 <div><label class="f">Game date &amp; time</label><input id="gdt" type="datetime-local"></div>
 </div></details>
-<details class="sub" open><summary>Vitals</summary><div class="grid"><div class=""><label class="f">Pulse</label><div class="st"><button type="button" data-st="pulse" data-d="-1">&#9660;</button><input id="pulse" inputmode="decimal"><button type="button" data-st="pulse" data-d="1">&#9650;</button></div></div><div class=""><label class="f">Haemoglobin</label><div class="st"><button type="button" data-st="hb" data-d="-1">&#9660;</button><input id="hb" inputmode="decimal"><button type="button" data-st="hb" data-d="1">&#9650;</button></div></div><div style="grid-column:1/3"><label class="f">Blood pressure</label><div class="bpr"><div class="bh"><div class="st"><button type="button" data-st="bps" data-d="-1">&#9660;</button><input id="bps" inputmode="decimal"><button type="button" data-st="bps" data-d="1">&#9650;</button></div></div><span>/</span><div class="bh"><div class="st"><button type="button" data-st="bpd" data-d="-1">&#9660;</button><input id="bpd" inputmode="decimal"><button type="button" data-st="bpd" data-d="1">&#9650;</button></div></div></div></div><div class=""><label class="f">Blood volume</label><div class="st"><button type="button" data-st="bv" data-d="-1">&#9660;</button><input id="bv" inputmode="decimal"><button type="button" data-st="bv" data-d="1">&#9650;</button></div></div><div><label class="f">Blood type</label><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><select id="bt" style="width:64px;flex:none;padding:6px 2px;font-size:13px"></select><label class="chk" style="flex:none"><input type="checkbox" id="don">Donated blood</label></div><div id="btc" style="font-size:11px;color:#9a9a9a;line-height:1.25;margin-top:6px"></div></div></div></details>
+<details class="sub" open><summary>Vitals</summary><div class="grid"><div class=""><label class="f">Pulse</label><div class="st"><button type="button" data-st="pulse" data-d="-1">&#9660;</button><input id="pulse" inputmode="decimal"><button type="button" data-st="pulse" data-d="1">&#9650;</button></div></div><div class=""><label class="f">Haemoglobin</label><div class="st"><button type="button" data-st="hb" data-d="-1">&#9660;</button><input id="hb" inputmode="decimal"><button type="button" data-st="hb" data-d="1">&#9650;</button></div></div><div style="grid-column:1/3"><label class="f">Blood pressure</label><div class="bpr"><div class="bh"><div class="st"><button type="button" data-st="bps" data-d="-1">&#9660;</button><input id="bps" inputmode="decimal"><button type="button" data-st="bps" data-d="1">&#9650;</button></div></div><span>/</span><div class="bh"><div class="st"><button type="button" data-st="bpd" data-d="-1">&#9660;</button><input id="bpd" inputmode="decimal"><button type="button" data-st="bpd" data-d="1">&#9650;</button></div></div></div></div><div class=""><label class="f">Blood volume</label><div class="st"><button type="button" data-st="bv" data-d="-1">&#9660;</button><input id="bv" inputmode="decimal"><button type="button" data-st="bv" data-d="1">&#9650;</button></div></div><div><label class="f">Blood type</label><select id="bt" style="width:100%"></select></div><div id="btc" class="hint" style="grid-column:1/3;margin:0"></div><div><label class="chk"><input type="checkbox" id="don">Donated blood</label></div><div><label class="chk"><input type="checkbox" id="ts">Test strip</label></div></div></details>
 <details class="sub" open><summary>Symptoms</summary><div class="grid" id="symbody"></div></details>
 <details class="sub" open><summary>Arrival</summary><div class="grid"><div><label class="f">Arrival method</label><select id="am" style="width:100%"><option value="amb">Ambulance</option><option value="walk">Walk in</option><option value="fu">Follow up</option></select></div><div><label class="f">Destination</label><select id="ho" style="width:100%"><option value="RGH">Riverside General Hospital</option><option value="FC">Fallas Clinic</option></select></div></div></details>
 </details>
@@ -72,7 +73,7 @@ details.sub{margin-top:6px;border-top:1px solid #262626;padding-top:6px}details.
 <div id="calbox" style="display:none;margin-top:8px"><label class="f">Current in-game date &amp; time</label><input type="datetime-local" id="calin"><div class="row" style="margin-top:6px"><button class="p" id="calset">Set</button><button id="calrst">Restore default</button><button id="calx">Cancel</button></div><div class="hint">Sets the estimate for new patients and for the open patient's game time.</div></div>
 </details>
 <div class="hint" id="msg"></div>
-<div id="ver">v1.6.1</div>
+<div id="ver">v1.7.0</div>
 <script>
 const $=id=>document.getElementById(id);
 document.querySelectorAll('details').forEach(d=>d.dataset.def=d.open?'1':'0');
@@ -180,7 +181,7 @@ function initMeds(){
   if(t.dataset.mc){m[t.dataset.mc]=t.checked;const s=t.closest('.mg').querySelector('select[data-mo="'+t.dataset.mc+'"]');if(s)s.style.display=t.checked?'':'none';refreshOut()}
   else if(t.dataset.mo){m[t.dataset.mo+'_o']=t.value;refreshOut()}});
 }
-function newPatient(){return{id:'p'+Date.now()+Math.floor(Math.random()*999),name:'',dt:nowLocal(),gdt:estGame(),v:{pulse:'62',bp:'124/82',hb:'15',bv:'5000'},am:'amb',ho:'RGH',don:false,sy:{},meds:{},parts:{},tx:'',sp:'',tE:false,sE:false,at:{}}}
+function newPatient(){return{id:'p'+Date.now()+Math.floor(Math.random()*999),name:'',dt:nowLocal(),gdt:estGame(),v:{pulse:'62',bp:'124/82',hb:'15',bv:'5000'},am:'amb',ho:'RGH',don:false,ts:false,bvm:false,sy:{},meds:{},parts:{},tx:'',sp:'',tE:false,sE:false,at:{}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.pts&&s.pts.length)return s}catch(e){}const p=newPatient();return{cur:p.id,pts:[p]}}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 const cur=()=>S.pts.find(p=>p.id===S.cur)||S.pts[0];
@@ -268,13 +269,13 @@ const inf=id=>L.gar.includes(id)?1:L.infNo.includes(id)?2:0;
  const vit='P: '+f(pt.v.pulse)+', BP: '+f(pt.v.bp)+', Hb: '+f(pt.v.hb)+', V: '+f(pt.v.bv);
  const tx=[gd,vit,body].filter(x=>x).join('\n');
  const it=[];const add=(n,w)=>{if(n)it.push(n+'x '+w+(n>1?'s':''))};
- add(suture,'Suture Needle');add(band,'Bandage');add(com,'Comfrey Poultice');add(pla,'Plantain Poultice');add(gar,'Wild Garlic Poultice');add(cast,'Plaster Cast');mt.sp.forEach(x=>it.push(x));if(pt.don)it.push('1x Empty Blood Bag');
+ add(suture,'Suture Needle');add(band,'Bandage');add(com,'Comfrey Poultice');add(pla,'Plantain Poultice');add(gar,'Wild Garlic Poultice');add(cast,'Plaster Cast');mt.sp.forEach(x=>it.push(x));if(pt.ts)it.push('1x Haemoglobin Test Strip');if(pt.don){it.push('1x Sterile Syringe');it.push('1x Empty Blood Bag')}
  const cn=[];
  {if(ctN)cn.push('PT advised to contact radiology to schedule CT scan'+(ctN>1?'s':'')+'.');if(+(pt.meds||{}).ivabx>0)cn.push('PT instructed to avoid smoking during recovery.');const y=[];if(band)y.push('bandage');if(suture)y.push('suture');if(cast)y.push('plaster cast');if(y.length){const t=cast?'a few days':suture?'a couple days':'a few hours';cn.push('PT advised to return in '+t+' for '+(y.length>2?y.slice(0,-1).join(', ')+', and '+y[y.length-1]:y.join(' and '))+' removal.')}}
  return{tx,sp:it.join(', '),cn:cn.join(' ')};
 }
 function refreshOut(force){
- const pt=cur();autoSym(pt);const g=gen(pt);
+ const pt=cur();autoSym(pt);{const o=String(pt.v.bv)!=='5000';if(pt.bvm===undefined)pt.bvm=o;else{if(o&&!pt.bvm){pt.ts=true;$('ts').checked=true}pt.bvm=o}}const g=gen(pt);
  if(force){pt.tE=false;pt.sE=false;pt.cE=false}
  if(!pt.tE)pt.tx=g.tx;
  if(!pt.sE)pt.sp=g.sp;
@@ -352,7 +353,7 @@ function drawTop(){
  const s=$('sel');
  s.innerHTML=S.pts.map(p=>`<option value="${p.id}" ${p.id===S.cur?'selected':''}>${(p.name||'Unnamed patient').replace(/</g,'&lt;')}</option>`).join('');
  const pt=cur();
- $('bt').value=pt.bt||'';$('don').checked=!!pt.don;showBT();drawSym();$('am').value=pt.am||'amb';$('ho').value=pt.ho||'RGH';$('name').value=pt.name;$('dt').value=pt.dt;$('gdt').value=pt.gdt;
+ $('bt').value=pt.bt||'';$('don').checked=!!pt.don;$('ts').checked=!!pt.ts;showBT();drawSym();$('am').value=pt.am||'amb';$('ho').value=pt.ho||'RGH';$('name').value=pt.name;$('dt').value=pt.dt;$('gdt').value=pt.gdt;
  $('pulse').value=pt.v.pulse;{const q=(pt.v.bp||'').split('/');$('bps').value=(q[0]||'').trim()==='-'?'':(q[0]||'').trim();$('bpd').value=(q[1]||'').trim()==='-'?'':(q[1]||'').trim()}$('hb').value=pt.v.hb;$('bv').value=pt.v.bv;
 }
 function renderAll(){drawTop();drawMeds();selPart=null;drawBody();drawPanel();
@@ -376,6 +377,7 @@ $('regen').onclick=()=>{refreshOut(true)};
 $('tx').addEventListener('input',e=>{const p=cur();p.tx=e.target.value;p.tE=true;save()});
 $('cn').addEventListener('input',e=>{const p=cur();p.cn=e.target.value;p.cE=true;save()});
 $('symbody').addEventListener('change',e=>{const k=e.target.dataset.sy;if(!k)return;symSet(cur(),k,e.target.checked);refreshOut()});
+$('ts').onchange=e=>{cur().ts=e.target.checked;refreshOut()};
 $('don').onchange=e=>{cur().don=e.target.checked;refreshOut()};
 $('am').onchange=e=>{cur().am=e.target.value;refreshOut()};
 $('ho').onchange=e=>{cur().ho=e.target.value;refreshOut()};

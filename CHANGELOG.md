@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+- A blood donation now also adds "1x Sterile Syringe" to Medicine used (before "1x Empty Blood Bag").
+- New Test strip checkbox in Vitals, unchecked by default. When ticked it adds "1x Haemoglobin Test Strip" to Medicine used.
+- Test strip ticks itself once when the blood volume is changed away from the default 5000. You can still untick or tick it by hand. After an untick it stays unticked until blood volume goes back to 5000 and is changed again. Existing patients are not ticked retroactively.
+- The Vitals layout is tidier. Blood type is now a full-width dropdown with its label above, like the other fields. Donated blood and Test strip are checkboxes side by side in the same style as the Symptoms checkboxes, and the "Compatible: ..." line sits on its own row under the blood volume and blood type row.
+- MANIFEST.md updated to match.
+
 ## 1.6.1
 - Vitamins is removed from Non-emergency medicine. A patient saved with vitamins selected no longer shows them in the text.
 - Lemongrass now has its own sentence, "Provided lemongrass to treat food poisoning.", instead of joining the "Administered one dose of ..." sentence. The supply line is unchanged ("1x Dose Lemongrass", "2x Doses Lemongrass").

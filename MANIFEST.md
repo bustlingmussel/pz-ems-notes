@@ -28,7 +28,7 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 
 All data is stored in the browser's `localStorage`:
 
-- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox (missing means off). `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` (such as the removed `vit`) are simply ignored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
+- `pzems_v1`: `{cur, pts[]}`. Each patient has `id, name, dt, gdt, bt, don, ts, bvm, heavy, off, sy{}, am, ho, at{}, v{pulse,bp,hb,bv}, parts{}, meds{}, tx, sp, cn, tE, sE, cE`. `heavy` and `off` are the breathing heavily and off color symptoms (older fields); the other symptoms live in `sy`. `am` is the arrival method (`amb`, `walk`, `fu`) and `ho` the destination (`RGH`, `FC`); missing values mean ambulance and RGH. `don` is the Donated blood checkbox and `ts` the Test strip checkbox (missing means off). `bvm` remembers whether the blood volume was away from the default 5000 the last time the text was refreshed (see Test strip). `at` remembers which symptom triggers were active last time (see Symptoms). `meds` maps a medicine id to a count or checkbox value (for example `pain: 2`, `ivabx: 1`, `ogt: true`); ids that are no longer in `MEDS` (such as the removed `vit`) are simply ignored. Each part in `parts` is `{i:{injuries}, c:{poultice and replace-bandage ticks}}`.
 - `pzems_cal`: `{r, g, k}`, the saved game-clock calibration (see section 4).
 
 `tE`, `sE` and `cE` are "user edited" flags for Treatment, Medicine used and Clinical notes. When a flag is set, the app stops overwriting that field until the user taps Regenerate.
@@ -37,7 +37,7 @@ Export backup and Import backup write and read a JSON file `{app:'pzems', data, 
 
 ### Defaults
 
-A new patient (`newPatient()`) starts with the default vitals (pulse 62, BP 124/82, Hb 15, V 5000), arrival Ambulance to RGH, no symptoms, no blood donation, no injuries and no medicines. Pressing + New (and Reset on an existing patient) also calls `resetUI()`, which puts every collapsible section back to its default open or closed state and hides the recalibration panel. Each `<details>` element records its default in `data-def` (captured when the page loads; the Medicine subcategories get theirs when they are drawn, with Non-emergency medicine defaulting to closed). Any new collapsible section is covered automatically, as long as its default is the `open` attribute in the HTML or the `collapsed` flag in `MEDS`. Switching between existing patients does not reset the sections.
+A new patient (`newPatient()`) starts with the default vitals (pulse 62, BP 124/82, Hb 15, V 5000), arrival Ambulance to RGH, no symptoms, no blood donation, no test strip, no injuries and no medicines. Pressing + New (and Reset on an existing patient) also calls `resetUI()`, which puts every collapsible section back to its default open or closed state and hides the recalibration panel. Each `<details>` element records its default in `data-def` (captured when the page loads; the Medicine subcategories get theirs when they are drawn, with Non-emergency medicine defaulting to closed). Any new collapsible section is covered automatically, as long as its default is the `open` attribute in the HTML or the `collapsed` flag in `MEDS`. Switching between existing patients does not reset the sections.
 
 ### Page layout
 
@@ -59,13 +59,17 @@ Naming note: the card called Treatment is the diagram and injury options. The Tr
 Four collapsible subcategories, in this order, all open by default:
 
 - **Patient name & date**: patient name, date & time, game date & time.
-- **Vitals**: pulse, haemoglobin, blood pressure, blood volume, blood type. The Donated blood checkbox sits right beside the blood type dropdown, and the "Compatible: ..." line runs underneath on its own line.
+- **Vitals**: a two-column grid of label-over-control cells like the rest of the page: pulse and haemoglobin; blood pressure; blood volume and blood type (a full-width dropdown); the "Compatible: ..." hint on its own row (hidden when no blood type is set); then the Donated blood and Test strip checkboxes side by side, styled like the Symptoms checkboxes.
 - **Symptoms**: unconscious, breathing heavily, coughing, bleeding, in pain, limping, nauseous, running fever, off color. The order is deliberate (airway/breathing/circulation first, then complaints) and is the order they appear in the treatment sentence. The list is the `SY` array.
 - **Arrival**: arrival method dropdown (Ambulance default, Walk in, Follow up) and destination dropdown (Riverside General Hospital default = `RGH`, Fallas Clinic = `FC`).
 
 ### Symptoms and auto-checks
 
 Symptoms are plain checkboxes the user can always change. `autoSym()` runs at the start of every `refreshOut()` and checks a box once when its trigger switches from off to on: unconscious when adrenaline count > 0, in pain when painkiller doses > 0, bleeding when any part has a laceration or abrasion (fractures, glass and bullets count, because they imply those), limping when a thigh (femur) or shin (tibia/fibula) is fractured. It never unchecks anything. If the user unchecks a box while its trigger is still on, it stays unchecked until the trigger turns off and on again. Records saved before this feature get their `at` filled from the current state without auto-checking anything.
+
+### Test strip
+
+The Test strip checkbox follows the same pattern. `refreshOut()` compares the blood volume with the default 5000 and ticks Test strip once when it moves away from 5000. The user can still tick and untick it freely; after an untick it stays unticked until the blood volume has gone back to 5000 and been changed again. `bvm` stores the last seen state. A patient with no `bvm` yet (saved before this feature) only has it recorded, so nothing is ticked retroactively.
 
 ### Body diagram and injuries
 
@@ -85,7 +89,8 @@ Symptoms are plain checkboxes the user can always change. `autoSym()` runs at th
 - Poultices count separately and supplement bandages. Each ticked poultice counts once, including standalone ones (a part with standalone plantain under both Laceration and Burn counts two).
 - One plaster cast per eligible fracture.
 - Removals do not count as wounds or use supplies.
-- A blood donation adds `1x Empty Blood Bag`, after the other supplies.
+- Test strip adds `1x Haemoglobin Test Strip` after the medicine lines.
+- A blood donation adds `1x Sterile Syringe` and then `1x Empty Blood Bag` at the very end.
 
 ### Treatment text
 
@@ -102,7 +107,7 @@ After the date line and vitals line, the sentences are built in this order by `g
 7. Single-item medicine sentences, each its own sentence: `Adrenaline shot administered for resuscitation.` (several: `Two adrenaline shots administered for resuscitation.`), `First dose of IV antibiotics administered for sepsis.` (second dose likewise), `Third dose of IV antibiotics administered, sepsis cured.`, `Stomach pump performed with orogastric tube.`, and `Provided lemongrass to treat food poisoning.` (the same sentence for any lemongrass dose count).
 8. Dose medicines, grouped by dose count and listed from the lowest count up: `Administered one dose each of painkillers and sleeping pills and two doses each of antibiotics.` This covers painkillers, antibiotics, beta blockers and every non-emergency medicine except lemongrass.
 9. Mobility aids (wheelchair, crutches).
-10. Blood donation, last, when Donated blood is ticked: `PT's O+ blood taken, no issues.` With no blood type set it reads `PT's blood taken, no issues.`
+10. Blood donation, last, when Donated blood is ticked: `PT's O+ blood taken, no issues.` With no blood type set it reads `PT's blood taken, no issues.` The Test strip has no treatment sentence; it only adds its supply line.
 
 Wording that is intentionally fixed:
 
@@ -167,7 +172,7 @@ The in-game date comes from a real-time estimate, not from the game.
 ### Testing before pushing
 
 1. Extract the main `<script>` and run `node --check` on it.
-2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lemongrass, each IV antibiotic dose, blood donation with and without a blood type, lists of two and of three or more) and read the output.
+2. Run it with a small DOM stub in Node, once with empty storage and once with a real backup file, and call `gen()` for each patient. For wording changes, also run sample injury sets (one side, both sides, mixed bones, comfrey, infection, fracture with laceration, non-cast fractures, removals, each arrival method, symptoms, standalone poultices, new medicines, lemongrass, each IV antibiotic dose, blood donation with and without a blood type, test strip, lists of two and of three or more) and read the output.
 3. Do not claim a feature works on the phone unless it was actually run there.
 
 ### Publishing
