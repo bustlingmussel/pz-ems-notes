@@ -2,6 +2,10 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.10
+- Archive moves beside the patient picker; Delete moves into Tools > Patient records.
+- Undo delete only appears when a deleted patient can be restored.
+
 ## 1.9.9
 - Tools now has four labeled groups: Patient records, Notes and reset, Game clock, and Backups. The groups are not collapsible; the buttons work as before.
 

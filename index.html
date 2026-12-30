@@ -6,13 +6,13 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>PZ EMS Notes</title>
-<link rel="stylesheet" href="style.css?v=1.9.9">
+<link rel="stylesheet" href="style.css?v=1.9.10">
 </head><body>
 <h1>PZ EMS Notes</h1>
 <div class="row">
 <select id="sel"></select>
 <button class="p" id="new">+ New</button>
-<button class="d" id="del">Delete</button>
+<button id="arch">Archive</button>
 </div>
 <details class="card"><summary>Patient Info</summary>
 <details class="sub" open><summary>Patient name &amp; date</summary><div class="grid"><div style="grid-column:1/3"><label class="f">Patient name</label><input id="name"></div>
@@ -35,9 +35,9 @@
 <section class="tool-group" aria-labelledby="tools-patients">
 <h2 id="tools-patients">Patient records</h2>
 <div class="row">
-<button id="arch">Archive</button>
+<button class="d" id="del">Delete</button>
 <button id="arcv">Archived (0)</button>
-<button id="undoDel" disabled>Undo delete</button>
+<button id="undoDel" hidden disabled>Undo delete</button>
 </div>
 </section>
 <section class="tool-group" aria-labelledby="tools-notes">
@@ -63,11 +63,11 @@
 </section>
 </details>
 <div class="hint" id="msg"></div>
-<div id="ver">v1.9.9</div>
-<script src="core.js?v=1.9.9"></script>
-<script src="data.js?v=1.9.9"></script>
-<script src="gen.js?v=1.9.9"></script>
-<script src="highlights.js?v=1.9.9"></script>
-<script src="ui.js?v=1.9.9"></script>
-<script src="main.js?v=1.9.9"></script>
+<div id="ver">v1.9.10</div>
+<script src="core.js?v=1.9.10"></script>
+<script src="data.js?v=1.9.10"></script>
+<script src="gen.js?v=1.9.10"></script>
+<script src="highlights.js?v=1.9.10"></script>
+<script src="ui.js?v=1.9.10"></script>
+<script src="main.js?v=1.9.10"></script>
 </body></html>
