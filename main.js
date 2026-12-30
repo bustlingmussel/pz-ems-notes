@@ -45,6 +45,7 @@ $('arch').onclick=()=>{const p=cur(),l=plabel(p);p.ar=true;if(!S.pts.some(q=>!q.
 $('arcv').onclick=()=>{if(window.openArchive)return openArchive();const s=document.createElement('script');s.src='patients.js?v=1.9.7';s.onload=()=>openArchive();s.onerror=()=>{$('msg').textContent='Could not load the archive. Try again when online.'};document.head.appendChild(s)};
 $('regen').onclick=()=>{refreshOut(true)};
 [['name','name'],['dt','dt'],['gdt','gdt']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur()[a[1]]=e.target.value;save();if(a[0]==='gdt')refreshOut();if(a[0]==='name'||a[0]==='dt'){const se=$('sel');const o=se.options[se.selectedIndex];if(o)o.textContent=plabel(cur())}}));
+$('name').addEventListener('focus',()=>{if(!cur().name){$('name').value='';$('name').style.fontStyle=''}});$('name').addEventListener('blur',()=>nameShow(1));
 [['pulse','pulse'],['hb','hb'],['bv','bv']].forEach(a=>$(a[0]).addEventListener('input',e=>{cur().v[a[1]]=e.target.value;save();refreshOut()}));
 $('tx').addEventListener('input',e=>{const p=cur();if(!p.tE)(p.eb=p.eb||{}).tx=p.lg?p.lg.tx:null;p.tx=e.target.value;p.tE=true;showPend();save()});
 $('cn').addEventListener('input',e=>{const p=cur();if(!p.cE)(p.eb=p.eb||{}).cn=p.lg?p.lg.cn:null;p.cn=e.target.value;p.cE=true;showPend();save()});

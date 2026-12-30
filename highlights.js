@@ -31,5 +31,5 @@ function refreshOut(force){
  $('cn').value=pt.cn||'';
  document.getElementById('tx').value=pt.tx;
  document.getElementById('sp').value=pt.sp;
- showPend();save();
+ showPend();save();labelRefresh();
 }
