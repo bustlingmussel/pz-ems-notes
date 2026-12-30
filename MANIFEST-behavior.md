@@ -28,7 +28,7 @@ Top to bottom, each block is a collapsible card (`<details class="card">`) excep
 3. **Treatment** (open by default): the body diagram and the selected part's injury options panel.
 4. **Medicine** (closed by default), with subcategories that are open by default except Non-emergency medicine, which is closed (see Medicine panel).
 5. **MDT** (open by default): the Treatment text field, the Medicine used field and the Clinical notes field together, each with its own Copy button.
-6. **Tools** (closed by default): Regenerate, Reset, Archive, Archived (n), Undo delete, Recalibrate, Export backup, Import backup and the recalibration panel.
+6. **Tools** (closed by default): four labeled groups that are not collapsible, so every group is visible whenever Tools is open. Patient records: Archive, Archived (n), Undo delete. Notes and reset: Regenerate, Reset. Game clock: Recalibrate and its panel. Backups: Export backup, Import backup.
 7. The status message line (`#msg`), kept outside the Tools card so copy and backup messages stay visible when Tools is closed.
 8. The version footer, which opens the notes viewer when tapped.
 
@@ -41,7 +41,7 @@ Naming note: the card called Treatment is the diagram and injury options. The Tr
 - **Archive** (Tools) archives the open patient, opens the newest non-archived patient, and creates a blank patient if there is none left. It needs no confirmation because Restore undoes it.
 - **Archived (n)** (Tools, `n` is the number of archived patients, kept by `arcN()`) loads `patients.js` on its first tap. Records are grouped by the month and year of their Date & time field, newest first, with undated records in a separate group at the bottom. Tap a heading to expand or collapse it. Search matches names and dates without regard to case, and matching groups open automatically.
 - **Restore** unarchives a patient and opens it. **Delete** asks for confirmation in both the active list and the archive.
-- **Undo delete** (Tools) restores the most recently deleted record, including its notes, to its original list. An active record is opened; an archived record returns to the archive without changing the open patient. Only one deletion can be undone. The undo record is held in memory, not in backups, and is cleared by reloading or closing the app.
+- **Undo delete** (Tools) restores the most recently deleted record, including its notes, to its original list. An active record is opened; an archived record returns to the archive without changing the open patient. Only one deletion can be undone. The undo record is held in memory, not in backups, and is cleared by reloading or closing the app. If deleting the last active patient created a blank record, undo also removes that blank record if it is still unchanged.
 - The open patient (`S.cur`) is never archived. `load()` enforces this at startup: it adds a blank patient if every saved patient is archived, and if the saved current patient is archived or missing it picks the newest non-archived one. Delete in the main row follows the same rule when it picks the next patient.
 
 ### Patient Info panel
