@@ -18,12 +18,12 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 - `index.html`: the page markup, the version footer, and the `<script>` and stylesheet tags. It holds no logic.
 - `style.css`: all styles.
 - The app code is split into six classic scripts, loaded in this order:
-  - `core.js`: the `$` helper, section defaults and `resetUI()`, the storage key, `selPart`, the clock calibration (`CAL`, `estGame()`), the patient list helpers (`plabel()`, `byNew`, `arcN()`), `newPatient()`, `load()`, `save()`, `cur()`, and `let S=load()`.
+  - `core.js`: the `$` helper, section defaults and `resetUI()`, the storage key, `selPart`, the clock calibration (`CAL`, `estGame()`), the patient list helpers (`autoLabel()`, `plabel()`, `byNew`, `arcN()`), `newPatient()`, `load()`, `save()`, `cur()`, and `let S=load()`.
   - `data.js`: injury lists, `BASES`, `PARTS` and the body layout, bone names, `jn()`, the symptom list `SY`, the medicine list `MEDS`, and the blood compatibility table `BT_OK`.
   - `gen.js`: `eff()`, `names()`, `medTexts()` and `gen()`, which build the three text fields.
-  - `highlights.js`: the edited-text highlight system (`WHY`, `whyOf()`, `paintChg()`, `showPend()`) and `refreshOut()`.
-  - `ui.js`: the drawing code (`drawSym()`, `autoSym()`, `drawMeds()`, `showBT()`, `drawBody()`, `drawPanel()`, `drawTop()`, `renderAll()`).
-  - `main.js`: `initCal()` and `initMeds()`, all event wiring (including Archive and the two on-demand loaders), `copyText()`, Export and Import backup, service worker registration, and the startup calls.
+  - `highlights.js`: the edited-text highlight system (`WHY`, `whyOf()`, `paintChg()`, `showPend()`) and `refreshOut()`, which ends by calling `labelRefresh()`.
+  - `ui.js`: the drawing code (`drawSym()`, `autoSym()`, `drawMeds()`, `showBT()`, `drawBody()`, `drawPanel()`, `nameShow()`, `labelRefresh()`, `drawTop()`, `renderAll()`).
+  - `main.js`: `initCal()` and `initMeds()`, all event wiring (including Archive, the Name field focus and blur handlers, and the two on-demand loaders), `copyText()`, Export and Import backup, service worker registration, and the startup calls.
 - Two on-demand scripts are not in the `index.html` script list. `main.js` loads each one the first time its button is tapped, and each is self-contained (it injects its own styles and defines one `window` function):
   - `viewer.js`: opened by tapping the version footer (`#ver`). A full-screen overlay with three tabs (Changelog, Manifest, Behavior) that fetch `CHANGELOG.md`, `MANIFEST.md` and `MANIFEST-behavior.md` on demand and show them with light formatting. Defines `window.openViewer`.
   - `patients.js`: opened by the Archived (n) button in Tools. A searchable full-screen list of archived patients, with expandable month-and-year groups and Restore and Delete. Defines `window.openArchive`. Both delete buttons use `deletePatient()` in `main.js`, which keeps one deleted record in memory for Undo delete.
