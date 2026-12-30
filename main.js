@@ -21,8 +21,9 @@ function deletePatient(p){
  S.pts=S.pts.filter(q=>q!==p);
  if(!S.pts.some(q=>!q.ar)){replacement=newPatient();S.pts.push(replacement)}
  if(S.cur===p.id)S.cur=S.pts.filter(q=>!q.ar).sort(byNew)[0].id;
- save();$('undoDel').disabled=false;renderAll();
+ save();renderAll();
  deletedPatient={patient:p,replacement,snapshot:replacement&&JSON.stringify(replacement)};
+ $('undoDel').hidden=false;$('undoDel').disabled=false;
  $('msg').textContent='Patient deleted. Undo delete is in Tools.';
  return true;
 }
@@ -33,7 +34,7 @@ $('undoDel').onclick=()=>{
  if(replacement&&JSON.stringify(replacement)===snapshot)S.pts=S.pts.filter(q=>q!==replacement);
  S.pts.push(p);
  if(!p.ar)S.cur=p.id;
- save();$('undoDel').disabled=true;renderAll();
+ save();$('undoDel').hidden=true;$('undoDel').disabled=true;renderAll();
  $('msg').textContent='Restored '+plabel(p)+(p.ar?' to the archive.':'.');
 };
 $('reset').onclick=()=>{
