@@ -51,8 +51,9 @@ function gen(pt){
   const T=n=>['requesting '+n+' treatment','for '+n+' follow-up'],R=n=>['requesting '+n,'for '+n];
   const A=[[m.adren,T('resuscitation')],[m.ivabx,T('sepsis')],[c.bullet,T('bullet wound')],[m.blood,T('blood loss')],[c.fracture,T('fracture')]];
   const Rm=[[c.cr,R('plaster cast removal')],[c.sr,R('suture removal')],[c.rep,R('bandage replacement')],[c.br,R('bandage removal')]];
-  const B=[[c.glass,T('glass wound')],[c.burn,T('burn')],[c.lac,T('laceration')],[c.infection,T('infection')],[m.lemon,T('food poisoning')],[m.ogt,T('poisoning')],[m.saline,T('fluid loss')],[c.abr,T('abrasion')],[m.pain,T('pain')],[m.abx,T('infection')],[m.beta,T('heart condition')],[m.cold,T('cold and flu')],[m.heart||m.antac,T('heartburn')],[m.diar,T('diarrhea')],[m.laxa||m.fiber,T('constipation')],[m.cramp,T('stomach cramp')],[m.probi,T('digestive issue')],[m.antip,T('parasite')],[m.sleep,T('insomnia')],[m.antidep,T('depression')],[m.wheel||m.crutch,['requesting mobility assistance','for mobility follow-up']]];
-  const l=pt.am==='walk'?A.concat(B,Rm):A.concat(Rm,B);
+  const B=[[c.glass,T('glass wound')],[c.burn,T('burn')],[c.lac,T('laceration')],[c.infection,T('infection')],[m.lemon,T('food poisoning')],[m.ogt,T('poisoning')],[m.saline,T('fluid loss')],[c.abr,T('abrasion')]];
+  const M=[[m.pain,T('pain')],[m.abx,T('infection')],[m.beta,T('heart condition')],[m.cold,T('cold and flu')],[m.heart||m.antac,T('heartburn')],[m.diar,T('diarrhea')],[m.laxa||m.fiber,T('constipation')],[m.cramp,T('stomach cramp')],[m.probi,T('digestive issue')],[m.antip,T('parasite')],[m.sleep,T('insomnia')],[m.antidep,T('depression')],[m.wheel||m.crutch,['requesting mobility assistance','for mobility follow-up']]];
+  const l=A.concat(B,Rm,M);
   return(l.find(x=>x[0])||[0,[IW,IF]])[1]})();
  const s=[];
  {const G={};PARTS.forEach(p=>{const k=[L.bRem.includes(p.id),L.sRem.includes(p.id),L.cRem.includes(p.id),L.bPl.includes(p.id)||L.bRep.includes(p.id)||L.bRepG.includes(p.id),L.bRepG.includes(p.id)?1:L.bRep.includes(p.id)?2:0];if(k.some(x=>x)){const ks=k.join();(G[ks]=G[ks]||{k,ids:[]}).ids.push(p.id)}});

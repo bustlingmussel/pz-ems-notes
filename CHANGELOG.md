@@ -2,10 +2,14 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.18
+- In the Walk in and Follow up arrival sentence, injuries now count as the main complaint ahead of removals. A burn on one part and a cast removal on another gives "for burn follow-up", not "for plaster cast removal", whatever the arrival method.
+- New order of seriousness: resuscitation, sepsis, bullet wound, blood loss, fracture, glass wound, burn, laceration, infection, food poisoning, poisoning, fluid loss, abrasion, then cast removal, suture removal, bandage replacement, bandage removal, then the other medicines (pain, heart condition, cold and flu and so on) and mobility aids last. The order is the same for Walk in and Follow up.
+- Your earlier example (an infection with a replaced bandage on one thigh and a burn on the other) now reads "for burn follow-up". With no injury elsewhere it still reads "for bandage replacement".
+
 ## 1.9.17
 - The arrival sentence for Walk in and Follow up no longer says "requesting bruising treatment". Bruising is never named, so a patient with only bruises keeps the plain wording ("requesting treatment" or "for follow-up").
-- When a bandage is removed and replaced (including a dirty bandage replaced because of infection), the sentence says "PT presented to RGH for bandage replacement". An infection on a part with a bandage removal is no longer named as the main issue. Infection is only named for a fresh, untreated infection, and it ranks below fractures, glass wounds, burns and lacerations.
-- The order of seriousness is now: resuscitation, sepsis, bullet wound, blood loss, fracture, then (for Follow up) cast removal, suture removal, bandage replacement and bandage removal, then glass wound, burn, laceration, infection, poisoning, fluid loss, abrasion and the other medicines. For Walk in, the removals come after those instead. Mobility aids come last.
+- When a bandage is removed and replaced (including a dirty bandage replaced because of infection), the sentence says "PT presented to RGH for bandage replacement". An infection on a part with a bandage removal is no longer named as the main issue. Infection is only named for a fresh, untreated infection.
 
 ## 1.9.16
 - When the arrival method is Walk in or Follow up, the arrival sentence now names the main reason in a few words, for example "PT presented to RGH for sepsis follow-up" or "PT presented to RGH requesting burn treatment". Only the most serious issue is named. If nothing applies, the sentence is unchanged ("requesting treatment" or "for follow-up").
