@@ -2,6 +2,9 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.15
+- Giving the second or third dose of IV antibiotics now switches the arrival method to Follow up. The first dose does not. Like the other automatic switches, it happens once, when the dose is reached, and you can change the arrival method back by hand.
+
 ## 1.9.14
 - Wounds and their matching removals can no longer be ticked together on one body part. Plaster cast removal pairs with a fracture, suture removal with a laceration (including glass and bullets), and bandage removal with a laceration, abrasion or burn (so also with a fracture, which includes an abrasion). The one that conflicts is greyed out with a short note.
 - This replaces the wider cast removal rule from 1.9.13: plaster cast removal can again be combined with lacerations, abrasions and bandage removal.

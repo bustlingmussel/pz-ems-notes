@@ -6,10 +6,10 @@ function autoSym(pt){const m=pt.meds||{};let lac=false,leg=false,ch=false;PARTS.
   if(t&&!pt.at[k]){symSet(pt,k,true);(pt.au=pt.au||{})[k]=true;ch=true}
   else if(!t&&pt.at[k]&&pt.au&&pt.au[k]){if(symGet(pt,k)){symSet(pt,k,false);ch=true}pt.au[k]=false}
   pt.at[k]=t});
- const unc=symGet(pt,'unc'),X={xunc:unc,xamb:unc||(+m.adren||0)>0,xdon:!!pt.don,xrem:PARTS.some(p=>{const e=eff(pt.parts[p.id]);return e.bandageRem||e.sutureRem||(e.castRem&&castOK(p))})};
+ const unc=symGet(pt,'unc'),X={xunc:unc,xamb:unc||(+m.adren||0)>0,xdon:!!pt.don,xrem:PARTS.some(p=>{const e=eff(pt.parts[p.id]);return e.bandageRem||e.sutureRem||(e.castRem&&castOK(p))}),xiv:(+m.ivabx||0)>=2};
  Object.keys(X).forEach(k=>{const was=pt.at[k];pt.at[k]=X[k];if(first||(old&&was===undefined)||!X[k]||was)return;
   if(k==='xunc'){if(symGet(pt,'limp')){symSet(pt,'limp',false);(pt.au=pt.au||{}).limp=false;ch=true}}
-  else{const v={xamb:'amb',xdon:'walk',xrem:'fu'}[k];if(pt.am!==v){pt.am=v;$('am').value=v}}});
+  else{const v={xamb:'amb',xdon:'walk',xrem:'fu',xiv:'fu'}[k];if(pt.am!==v){pt.am=v;$('am').value=v}}});
  if(ch)drawSym()}
 function drawMeds(){
  const pt=cur(),m=pt.meds=pt.meds||{};if(m.adren===true)m.adren=1;
