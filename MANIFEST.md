@@ -22,7 +22,7 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
   - `data.js`: injury lists, `BASES`, `PARTS` and the body layout, bone names, `jn()`, the symptom list `SY`, the medicine list `MEDS`, and the blood compatibility table `BT_OK`.
   - `gen.js`: `eff()`, `names()`, `medTexts()` and `gen()`, which build the three text fields.
   - `highlights.js`: the edited-text highlight system (`WHY`, `whyOf()`, `paintChg()`, `showPend()`) and `refreshOut()`, which ends by calling `labelRefresh()`.
-  - `ui.js`: the drawing code (`drawSym()`, `autoSym()`, `drawMeds()`, `showBT()`, `drawBody()`, `drawPanel()`, `nameShow()`, `labelRefresh()`, `drawTop()`, `renderAll()`).
+  - `ui.js`: the drawing code (`drawSym()`, `autoSym()`, which also does the non-exclusive swaps, `drawMeds()`, `showBT()`, `drawBody()`, `drawPanel()`, `nameShow()`, `labelRefresh()`, `drawTop()`, `renderAll()`).
   - `main.js`: `initCal()` and `initMeds()`, all event wiring (including Archive, the Name field focus and blur handlers, and the two on-demand loaders), `copyText()`, Export and Import backup, service worker registration, and the startup calls.
 - Two on-demand scripts are not in the `index.html` script list. `main.js` loads each one the first time its button is tapped, and each is self-contained (it injects its own styles and defines one `window` function):
   - `viewer.js`: opened by tapping the version footer (`#ver`). A full-screen overlay with three tabs (Changelog, Manifest, Behavior) that fetch `CHANGELOG.md`, `MANIFEST.md` and `MANIFEST-behavior.md` on demand and show them with light formatting. Defines `window.openViewer`.
@@ -61,6 +61,7 @@ It is used mostly on an Android phone. Everything must work offline, with touch-
 - The open patient (`S.cur`) must never be an archived one. Anything that archives, deletes or restores patients must pick the new current patient from the non-archived ones with `byNew`, and create a blank patient if none are left (see MANIFEST-behavior.md).
 - Report status in the page's `#msg` line instead of relying only on `alert()`. Keep `#msg` outside any collapsible card so messages stay visible.
 - Any new control that changes the generated text should be nameable by `whyOf()` (a `data-` attribute it already reads, or an entry in `WHYID`) and findable by `paintChg()`, so the edited-text highlight can mark it. Any new function that redraws controls should call `paintChg()` at its end.
+- The user's terms for automatic changes: a "non-exclusive swap" changes another control once, when its trigger turns on, and the user can then change it back by hand. An "exclusive" rule disables the conflicting control instead (see `drawPanel()`). Build a non-exclusive swap in `autoSym()` and remember its trigger in `pt.at`, so it fires only when the trigger turns on. For a record that has been refreshed before, a trigger the record has not seen yet is only recorded, never applied.
 
 ### Testing before pushing
 
