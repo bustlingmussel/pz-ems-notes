@@ -2,6 +2,11 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.19
+- Body parts on the same side are now grouped in the treatment text. Instead of "right upper arm, right forearm, and right hand" it says "right upper arm, forearm, and hand", and "right thigh, right shin, and right foot" becomes "right thigh, shin, and foot". This applies to every list of body parts: removals, bullets, glass, lacerations, abrasions, burns, poultices, bruising and fracture bones ("right femur, tibia/fibula, and ankle").
+- Mixed sides stay readable. Each side is grouped on its own: "burns on right upper arm and forearm, and left hand". A left and right pair of the same part still reads "both hands". Lists that already contain groups with "and" inside use semicolons when there are three or more: "right upper arm and forearm; left hand; and head".
+- Parts with no side (head, neck, torso, groin) are unchanged.
+
 ## 1.9.18
 - In the Walk in and Follow up arrival sentence, injuries now count as the main complaint ahead of removals. A burn on one part and a cast removal on another gives "for burn follow-up", not "for plaster cast removal", whatever the arrival method.
 - New order of seriousness: resuscitation, sepsis, bullet wound, blood loss, fracture, glass wound, burn, laceration, infection, food poisoning, poisoning, fluid loss, abrasion, then cast removal, suture removal, bandage replacement, bandage removal, then the other medicines (pain, heart condition, cold and flu and so on) and mobility aids last. The order is the same for Walk in and Follow up.

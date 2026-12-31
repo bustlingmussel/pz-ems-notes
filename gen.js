@@ -16,16 +16,16 @@ function eff(raw){
  return e;
 }
 function names(ids,merge){
- const out=[],used={};
+ const en=[],used={};
  ids.forEach(id=>{
   const p=PM[id];
   if(merge&&p.base){
    const o=(p.side==='right'?'l_':'r_')+p.base;
-   if(ids.includes(o)){if(used[p.base])return;used[p.base]=1;out.push('both '+BASES[p.base].pl);return}
+   if(ids.includes(o)){if(used[p.base])return;used[p.base]=1;en.push({s:'',t:'both '+BASES[p.base].pl});return}
   }
-  out.push(p.n);
+  en.push(p.base?{s:p.side,t:BASES[p.base].l}:{s:'',t:p.n});
  });
- return jn(out);
+ return sj(en);
 }
 function gen(pt){
  const stitch=(n,p)=>(n==1?'':n==2?'both ':'each ')+(p?'stitched, bandaged, and treated with plantain poultice':'stitched and bandaged');
