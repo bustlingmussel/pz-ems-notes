@@ -2,6 +2,9 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.12
+- In Tools > Patient records, the Archived (n) button now comes before Delete. Nothing else changes.
+
 ## 1.9.11
 - A patient with no typed name now gets a short automatic label built from their injuries, such as "R.Hand Glass Shards" or "Several Burns". It shows in the patient list, the Name field and the archive, and it changes as injuries are added or removed. A patient with no injuries still shows "Unnamed patient".
 - Tapping the Name field clears the automatic label at once so you can type a name. If you leave the field empty, the label comes back. A name you type always replaces the label.
