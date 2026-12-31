@@ -28,7 +28,7 @@ Top to bottom, each block is a collapsible card (`<details class="card">`) excep
 3. **Treatment** (open by default): the body diagram and the selected part's injury options panel.
 4. **Medicine** (closed by default), with subcategories that are open by default except Non-emergency medicine, which is closed (see Medicine panel).
 5. **MDT** (open by default): the Treatment text field, the Medicine used field and the Clinical notes field together, each with its own Copy button.
-6. **Tools** (closed by default): four labeled groups that are not collapsible, so every group is visible whenever Tools is open. Patient records: Delete, Archived (n), and Undo delete (only when a deletion can be undone). Notes and reset: Regenerate, Reset. Game clock: Recalibrate and its panel. Backups: Export backup, Import backup.
+6. **Tools** (closed by default): four labeled groups that are not collapsible, so every group is visible whenever Tools is open. Patient records: Archived (n), Delete, and Undo delete (only when a deletion can be undone). Notes and reset: Regenerate, Reset. Game clock: Recalibrate and its panel. Backups: Export backup, Import backup.
 7. The status message line (`#msg`), kept outside the Tools card so copy and backup messages stay visible when Tools is closed.
 8. The version footer, which opens the notes viewer when tapped.
 
