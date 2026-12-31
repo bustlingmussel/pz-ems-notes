@@ -2,9 +2,12 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.20
+- Lists of body parts with three or more items now always read as a plain comma list, with no semicolons. Example: "burns on head, right upper arm and forearm, and left hand". Lists of two items are unchanged.
+
 ## 1.9.19
 - Body parts on the same side are now grouped in the treatment text. Instead of "right upper arm, right forearm, and right hand" it says "right upper arm, forearm, and hand", and "right thigh, right shin, and right foot" becomes "right thigh, shin, and foot". This applies to every list of body parts: removals, bullets, glass, lacerations, abrasions, burns, poultices, bruising and fracture bones ("right femur, tibia/fibula, and ankle").
-- Mixed sides stay readable. Each side is grouped on its own: "burns on right upper arm and forearm, and left hand". A left and right pair of the same part still reads "both hands". Lists that already contain groups with "and" inside use semicolons when there are three or more: "right upper arm and forearm; left hand; and head".
+- Mixed sides stay readable. Each side is grouped on its own: "burns on right upper arm and forearm, and left hand". A left and right pair of the same part still reads "both hands".
 - Parts with no side (head, neck, torso, groin) are unchanged.
 
 ## 1.9.18
