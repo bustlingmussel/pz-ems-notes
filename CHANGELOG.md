@@ -2,6 +2,14 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.13
+- Some choices now change other controls for you, once, at the moment they are turned on. You can still change the other control back by hand afterwards.
+- Using adrenaline or ticking Unconscious switches the arrival method to Ambulance. Ticking Donated blood switches it to Walk in. Ticking a bandage, suture or plaster cast removal switches it to Follow up.
+- Ticking Unconscious unticks Limping.
+- Cold and flu tablets tick Running fever and Coughing. Lemongrass ticks Nauseous. They untick again when the medicine is removed, unless you changed them by hand.
+- A foot (ankle) fracture ticks Limping, like thigh and shin fractures. A saved patient with a foot fracture may get Limping ticked the next time its text refreshes.
+- On one body part, plaster cast removal can no longer be combined with a fracture, laceration, abrasion, bandage removal, glass or bullet. The one that conflicts is greyed out with a short note.
+
 ## 1.9.12
 - In Tools > Patient records, the Archived (n) button now comes before Delete. Nothing else changes.
 
