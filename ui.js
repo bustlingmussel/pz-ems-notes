@@ -1,10 +1,11 @@
 function drawSym(){const pt=cur();$('symbody').innerHTML=SY.map(a=>`<div><label class="chk"><input type="checkbox" data-sy="${a[0]}" ${symGet(pt,a[0])?'checked':''}>${a[1]}</label></div>`).join('');paintChg()}
 function autoSym(pt){const m=pt.meds||{};let lac=false,leg=false,ch=false;PARTS.forEach(p=>{const e=eff(pt.parts[p.id]);if(e.laceration||e.abrasion)lac=true;if(e.fracture&&(p.base==='thigh'||p.base==='shin'||p.base==='foot'))leg=true});
  const T={unc:(+m.adren||0)>0,pain:(+m.pain||0)>0,bleed:lac,limp:leg,cough:(+m.cold||0)>0,fever:(+m.cold||0)>0,naus:(+m.lemon||0)>0},first=!pt.at,old=!!pt.lg;pt.at=pt.at||{};
- Object.keys(T).forEach(k=>{if(first||(old&&pt.at[k]===undefined)){pt.at[k]=T[k];return}
-  if(T[k]&&!pt.at[k]){symSet(pt,k,true);(pt.au=pt.au||{})[k]=true;ch=true}
-  else if(!T[k]&&pt.at[k]&&pt.au&&pt.au[k]){if(symGet(pt,k)){symSet(pt,k,false);ch=true}pt.au[k]=false}
-  pt.at[k]=T[k]});
+ Object.keys(T).forEach(k=>{const t=k==='limp'?T[k]&&!symGet(pt,'unc'):T[k];
+  if(first||(old&&pt.at[k]===undefined)){pt.at[k]=t;return}
+  if(t&&!pt.at[k]){symSet(pt,k,true);(pt.au=pt.au||{})[k]=true;ch=true}
+  else if(!t&&pt.at[k]&&pt.au&&pt.au[k]){if(symGet(pt,k)){symSet(pt,k,false);ch=true}pt.au[k]=false}
+  pt.at[k]=t});
  const unc=symGet(pt,'unc'),X={xunc:unc,xamb:unc||(+m.adren||0)>0,xdon:!!pt.don,xrem:PARTS.some(p=>{const e=eff(pt.parts[p.id]);return e.bandageRem||e.sutureRem||(e.castRem&&castOK(p))})};
  Object.keys(X).forEach(k=>{const was=pt.at[k];pt.at[k]=X[k];if(first||(old&&was===undefined)||!X[k]||was)return;
   if(k==='xunc'){if(symGet(pt,'limp')){symSet(pt,'limp',false);(pt.au=pt.au||{}).limp=false;ch=true}}
@@ -23,7 +24,7 @@ function drawMeds(){
 function showBT(){const v=cur().bt||'';$('btc').textContent=v?'Compatible: '+BT_OK[v].join(', '):''}
 const COL={bruising:'#9c6fd6',abrasion:'#e6c35c',laceration:'#d32f2f',fracture:'#8fa3c0',burn:'#f07f1d',bullet:'#ff4fa3',glass:'#4fc3c3',infection:'#8bc34a',bandageRem:'#f0e6c8',sutureRem:'#5c6bc0',castRem:'#b08968'};
 const PRI=['bullet','glass','laceration','fracture','burn','infection','abrasion','bruising','sutureRem','castRem','bandageRem'];
-const CASTX=['fracture','laceration','abrasion','bandageRem','glass','bullet'];
+const WX={fracture:['castRem','bandageRem'],laceration:['sutureRem','bandageRem'],glass:['sutureRem','bandageRem'],bullet:['sutureRem','bandageRem'],abrasion:['bandageRem'],burn:['bandageRem']};
 function drawBody(){
  const pt=cur();let h='';
  PARTS.forEach(p=>{
@@ -60,8 +61,9 @@ function drawPanel(){
   if(k==='infection'&&!e.canInf&&!manual){dis=true;note='needs a wound'}
   if(k==='castRem'&&!castOK(p)){dis=true;note='limbs only'}
   if(k==='infection'&&!e.canInf&&manual){dis=false}
-  if(k==='castRem'&&castOK(p)&&!manual&&(e.fracture||e.laceration||e.abrasion||e.bandageRem)){dis=true;note='not with wounds'}
-  if(CASTX.includes(k)&&!manual&&raw.i&&raw.i.castRem){dis=true;note='not with cast removal'}
+  const RX={castRem:e.fracture,sutureRem:e.laceration,bandageRem:e.laceration||e.abrasion||e.burn};
+  if(RX[k]&&!manual&&!dis){dis=true;note='not with wounds'}
+  if(WX[k]&&!manual&&WX[k].some(r=>raw.i&&raw.i[r])){dis=true;note='not with removals'}
   const chk=(k==='infection')?(e.infection):shown,vis=dis&&note&&note!=='auto';
   h+=`<div class="inj${vis?' dis':''}"><label class="${note==='auto'?'au':''}"><input type="checkbox" data-k="${k}" ${chk?'checked':''} ${dis?'disabled':''}><i class="dot" style="background:${COL[k]}"></i>${INJLBL[k]} ${vis?`<span class="auto">(${note})</span>`:''}</label>`;
   if(k==='bandageRem'&&chk)h+=`<label class="pc"><input type="checkbox" data-c="bandageRem" ${(raw.c&&raw.c.bandageRem)||e.infection?'checked':''} ${e.infection?'disabled':''}>Replace bandage</label>`;
