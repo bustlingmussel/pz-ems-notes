@@ -2,6 +2,11 @@
 
 Older entries (1.9.1 and earlier) are in CHANGELOG-archive.md.
 
+## 1.9.16
+- When the arrival method is Walk in or Follow up, the arrival sentence now names the main reason in a few words, for example "PT presented to RGH for sepsis follow-up" or "PT presented to RGH requesting burn treatment". Only the most serious issue is named. If nothing applies, the sentence is unchanged ("requesting treatment" or "for follow-up").
+- Order of seriousness: adrenaline (resuscitation), IV antibiotics (sepsis), bullet wounds, blood bag (blood loss), infection, fracture, glass wounds, burns, lacerations, lemongrass (food poisoning), orogastric tube (poisoning), saline (fluid loss), cast, suture or bandage removal ("for plaster cast removal"), abrasions, bruising, then the other medicines (painkillers, antibiotics, beta blockers, cold and flu, heartburn, diarrhea, constipation, stomach cramp, digestive issue, parasite, insomnia, depression) and mobility aids ("requesting mobility assistance").
+- Ambulance and blood donation sentences are unchanged.
+
 ## 1.9.15
 - Giving the second or third dose of IV antibiotics now switches the arrival method to Follow up. The first dose does not. Like the other automatic switches, it happens once, when the dose is reached, and you can change the arrival method back by hand.
 
