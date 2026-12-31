@@ -1,4 +1,4 @@
-const VERSION='1.9.16', PREFIX='pzems-', CACHE=PREFIX+VERSION;
+const VERSION='1.9.17', PREFIX='pzems-', CACHE=PREFIX+VERSION;
 const root=new URL(self.registration.scope);
 const url=p=>new URL(p,root).href;
 const files=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','CHANGELOG.md','MANIFEST.md','MANIFEST-behavior.md','viewer.js?v=1.9.5','patients.js?v=1.9.7',
